@@ -40,8 +40,9 @@ QNX 8.0 target rather than assumed:
   Catch2 or CppUTest JUnit reports back, and when a test binary dies from a signal it finds the
   fresh core `dumper` wrote (QNX compares file times in whole seconds, so "newer than the run"
   needs care) and attaches its gdb backtrace to the failure.
-- **librcheck without the IDE.** QNX ships `librcheck` for memory analysis but documents it only
-  through the Momentics IDE. `qtk memcheck` preloads it, reads its (undocumented) event stream
+- **librcheck without the IDE.** QNX documents running `librcheck` from the command line, but
+  says its trace is too cryptic to read by hand and points to the Momentics IDE to view it.
+  `qtk memcheck` preloads it, parses the trace (a format we captured from real runs)
   and resolves leak stacks to function and line with the SDK's `addr2line`, since binaries are
   position-independent and the target has no symbolizer.
 - **Sanitizers on QNX.** ASan/UBSan runtimes come with the SDK, not the target, and ASan on QNX
@@ -163,8 +164,8 @@ qtk bugreport --symbols build/                           # backtraces for cores 
 `examples/ringbuf`, keeps going when one fails, writes JUnit, Cobertura and HTML reports plus a
 summary table, and exits 1 if any gate failed. Copy it and change the build lines and binaries.
 `.github/workflows/qnx-gate.yml` runs it on a **self-hosted** runner labelled `qnx` (the QNX SDK
-cannot be put on GitHub's runners) and uploads the reports. Against our VM all four gates pass in
-about 8 seconds, and lowering the bar shows a failing gate:
+cannot be put on GitHub's runners) and uploads the reports. Against our VM all four gates pass,
+and lowering the bar shows a failing gate:
 
 ```
 $ FAIL_UNDER=99 scripts/ci-gate.sh

@@ -19,10 +19,11 @@ Developer Tooling & Host Tools
 
 ### Inspiration
 Working on a QNX target from a laptop means a lot of separate `scp`, `ssh`, `pidin` and
-`slog2info` commands. Android developers get all of that from one tool, `adb`. And code
+`slog2info` commands. Android developers get all of that from one tool, `adb`. And
 the quality checks a C/C++ team runs in CI (unit tests, coverage, leak checks, sanitizers) are
 hard to run where the code really runs: a `--coverage` build tries to write its data to the
-build machine's folders, QNX's leak checker `librcheck` is documented only through the IDE, and
+build machine's folders, QNX's leak checker `librcheck` writes a trace that its docs say only the IDE can practically
+display, and
 AddressSanitizer needs ASLR off and runtimes the target doesn't ship.
 
 ### What it does
@@ -62,8 +63,8 @@ Every command has `--json` output, and every gate exits 1 when it fails.
   copies the results back.
 - `src/qtk/testing.py`, `src/qtk/cores.py`: tests run under the target's `timeout`; fresh cores
   found with whole-second file times in mind; backtraces with `ntox86_64-gdb`.
-- `src/qtk/memcheck.py`: a command-line front end for QNX's `librcheck`, whose event-stream
-  report format we captured and parse (it is undocumented).
+- `src/qtk/memcheck.py`: a command-line front end for QNX's `librcheck`: it parses the trace
+  that QNX's docs say is too cryptic to read by hand (format captured from real runs).
 - `src/qtk/sanitize.py`: ASan/UBSan on QNX: SDK runtimes pushed, `on -ad`, 3 GB RAM check.
 - `src/qtk/parsers.py`: parsers for `pidin -F`, `slog2info` (including live-mode markers and
   multi-buffer sets), librcheck and sanitizer reports, tested against output captured from a
@@ -119,7 +120,7 @@ Every command has `--json` output, and every gate exits 1 when it fails.
 ### Accomplishments that we're proud of
 - The coverage gate works end to end on real QNX. The quick test subset reaches 75% line
   coverage and the gate fails. The full suite, accumulated on the target, reaches 96% and passes.
-- Four gates on real QNX: a crash reported with its source line, a leak with
+- Four gates on real QNX in one command: a crash reported with its source line, a leak with
   its allocation stack, a use-after-free and a signed overflow with theirs.
 - A codelab in the qnx/codelabs format that we followed step by step on a fresh setup.
 
