@@ -14,7 +14,7 @@ case "$ARCH" in
 esac
 VM_DIR="${QNX_VM_DIR:-$HOME/qnx_vm$SUFFIX}"
 KEY="${QNX_SSH_KEY:-$HOME/.ssh/id_ed25519}"
-RAM="${QNX_VM_RAM:-4G}" # AddressSanitizer on QNX refuses to start with less than 3 GB
+RAM="${QNX_VM_RAM:-6G}" # ASan needs >= 3 GB; AFL++ with ASan runs two ASan processes of ~1.8 GB each
 UNIT="qnxvm$SUFFIX"
 SSH_ALIAS="qnxvm$SUFFIX"
 

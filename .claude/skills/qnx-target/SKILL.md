@@ -101,8 +101,11 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - Compile `-fsanitize=address,undefined` and link with `-fsanitize=… -lasan -lubsan` (qcc does not add
   the libraries). SDK libs: `$QNX_TARGET/x86_64/lib/libasan.so.8`, `libubsan.so.1`; the VM image lacks
   them, so push them to e.g. `/tmp/qtk/lib` and set `LD_LIBRARY_PATH`.
+- Every ASan process takes about 1.8 GB of RAM as soon as it starts, whatever `ASAN_OPTIONS` say
+  (measured Dec 10 with `pidin info` FreeMem). AFL++ with ASan keeps two alive (fork server + child), so
+  the VM now runs with 6G; at 4G `fork()` failed with ENOMEM after a while.
 - ASan on QNX needs **≥ 3 GB RAM** ("This sanitizer needs at least 3G of RAM") and **ASLR off**: run it as
-  `on -ad ./prog`. The VM runs with `OPT_RAM='4G'` in `~/qnx_vm/local/options` (qnxvm.sh builds new VMs with 4G).
+  `on -ad ./prog`. The VM runs with `OPT_RAM='6G'` in `~/qnx_vm/local/options` (qnxvm.sh builds new VMs with 6G).
 - Reports go to stderr (same text as `log_path` files); `ASAN_OPTIONS=exitcode=86` marks ASan findings.
   UBSan only prints `file:line:col: runtime error: …` and keeps going (exit 0) unless `halt_on_error=1`.
   Frames look like `#0 0x8049538  (/path/prog+0x1538)`; `addr2line -e prog 0x1538` resolves the offset.
@@ -117,7 +120,7 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - GoogleTest v1.15.2 builds with `q++ -Vgcc_ntox86_64 -std=gnu++17` from its two sources
   (`gtest-all.cc`, `gtest_main.cc`), no cmake. Test programs must link **`-lregex`** (QNX keeps
   POSIX regcomp/regexec in libregex). The SDK archiver is `x86_64-pc-nto-qnx8.0.0-ar`
-  (there is no `ntox86_64-ar`).
+ (also `ntox86_64-ar`; `ntoaarch64-ar` for aarch64le).
 - Catch2 v2.13.10 single header works with q++ as is. `-r junit -o FILE` writes JUnit XML.
 - Real reports: `tests/fixtures/gtest_mixed.xml`, `tests/fixtures/catch2_mixed.xml`.
 - CppUTest v4.0 builds unchanged with cmake (`apt install cmake` in WSL):
