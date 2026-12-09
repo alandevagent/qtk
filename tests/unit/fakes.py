@@ -31,6 +31,10 @@ class FakeTransport:
         self.calls.append(("lines", command))
         yield from self.responder(command).stdout.splitlines(keepends=True)
 
+    def forward(self, flag: str, spec: str) -> int:
+        self.calls.append(("forward", flag, spec))
+        return 0
+
     def push(self, local: Path, remote: str) -> None:
         self.calls.append(("push", str(local), remote))
 

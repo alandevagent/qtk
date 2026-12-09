@@ -1,4 +1,4 @@
-"""End-to-end: `qtk test`, `qtk backtrace` and `bugreport --binary` on a real QNX 8.0 target.
+"""End-to-end on a real QNX 8.0 target: test, backtrace, bugreport --binary, memcheck, forward.
 
 GoogleTest/Catch2 cases need scripts/fetch-test-frameworks.sh to have run (they skip if not).
 """
@@ -8,7 +8,10 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import signal
+import socket
 import subprocess
+import sys
 import time
 import zipfile
 from pathlib import Path
@@ -118,3 +121,23 @@ def test_memcheck_finds_the_leak_with_its_stack(bins: Path) -> None:
     assert (data["leaks"], data["leaked_bytes"]) == (1, 32)
     top = data["sites"][0]["stack"][0]
     assert top["function"] == "make_label" and top["location"].endswith("leaky.c:9")
+
+
+def test_forward_reaches_the_target_ssh_server() -> None:
+    with socket.socket() as probe:  # a free local port
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    tunnel = subprocess.Popen([sys.executable, "-m", "qtk", "forward", str(port), "22"])
+    try:
+        deadline = time.monotonic() + 20
+        while True:
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=5) as conn:
+                    assert conn.recv(64).startswith(b"SSH-2.0-")
+                    break
+            except ConnectionRefusedError:
+                assert time.monotonic() < deadline, "tunnel never opened"
+                time.sleep(0.5)
+    finally:
+        tunnel.send_signal(signal.SIGINT)
+        assert tunnel.wait(timeout=10) == 0

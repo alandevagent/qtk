@@ -120,3 +120,10 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   (there is no `ntox86_64-ar`).
 - Catch2 v2.13.10 single header works with q++ as is. `-r junit -o FILE` writes JUnit XML.
 - Real reports: `tests/fixtures/gtest_mixed.xml`, `tests/fixtures/catch2_mixed.xml`.
+
+### Port forwarding (verified Dec 9)
+- The VM's sshd (`/system/bin/sshd -f /system/etc/ssh/sshd_config`) sets nothing about forwarding, so
+  OpenSSH's defaults apply: `ssh -N -L` and `ssh -N -R` both work. Checked: the target's SSH banner
+  through `-L 127.0.0.1:2299:127.0.0.1:22`, and `curl` on the target reaching a host server via `-R`.
+- With `-o ExitOnForwardFailure=yes` a busy local port makes ssh exit 255 ("Address already in use").
+- The VM image has `curl` but no `nc`/`telnet`.

@@ -250,6 +250,60 @@ def cmd_memcheck(args: argparse.Namespace, store: TargetStore, make: TransportFa
     return 0 if case.status == "passed" else 1
 
 
+# -- forward / reverse ----------------------------------------------------------
+
+# Hosts go into an ssh -L/-R spec: plain names or IPv4 only, never an option or a ':'.
+_HOST_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]*$")
+
+
+def _port(text: str) -> int:
+    if not text.isdigit() or not 0 < int(text) < 65536:
+        raise QtkError(f"not a port number: {text!r}")
+    return int(text)
+
+
+def _endpoint(text: str, default_host: str) -> tuple[str, int]:
+    """[HOST:]PORT"""
+    host, sep, port = text.rpartition(":")
+    host = host if sep else default_host
+    if not _HOST_RE.match(host):
+        raise QtkError(f"not a host name or IPv4 address: {host!r}")
+    return host, _port(port)
+
+
+def cmd_forward(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    target = store.resolve(args.target)
+    listen_host, listen_port = _endpoint(args.listen, "127.0.0.1")
+    to_host, to_port = _endpoint(args.to, "127.0.0.1")
+    if args.command == "forward":
+        flag, text = (
+            "-L",
+            f"{listen_host}:{listen_port} (host) -> {to_host}:{to_port} on {target.name}",
+        )
+    else:
+        flag, text = (
+            "-R",
+            f"{listen_host}:{listen_port} on {target.name} -> {to_host}:{to_port} (host)",
+        )
+    data = {
+        "direction": args.command,
+        "listen": [listen_host, listen_port],
+        "to": [to_host, to_port],
+    }
+    if args.json:
+        _print_json(data | {"target": target.name})
+        sys.stdout.flush()
+    else:
+        print(f"forwarding {text}; Ctrl+C to stop", file=sys.stderr)
+    try:
+        code = make(target).forward(flag, f"{listen_host}:{listen_port}:{to_host}:{to_port}")
+    except KeyboardInterrupt:
+        return 0  # Ctrl+C is how a tunnel is meant to end
+    if code != 0:
+        raise QtkError(f"ssh ended the tunnel (exit code {code}); see its message above")
+    return 0
+
+
 # -- ps -------------------------------------------------------------------------
 
 
@@ -629,6 +683,27 @@ def build_parser() -> argparse.ArgumentParser:
     mem.add_argument("-e", "--env", action="append", help="NAME=VALUE for the program (repeatable)")
     mem.add_argument("--addr2line", help="addr2line to use (default: the SDK's)")
     mem.set_defaults(func=cmd_memcheck, program_args=[])
+
+    fwd = sub.add_parser(
+        "forward",
+        parents=[common],
+        help="tunnel a host port to a port on the target (ssh -L)",
+        description="LISTEN is [HOST:]PORT on this machine (default host 127.0.0.1); TO is "
+        "[HOST:]PORT as seen from the target (default 127.0.0.1, the target itself).",
+    )
+    fwd.add_argument("listen", metavar="LISTEN")
+    fwd.add_argument("to", metavar="TO")
+    fwd.set_defaults(func=cmd_forward)
+    rev = sub.add_parser(
+        "reverse",
+        parents=[common],
+        help="tunnel a port on the target back to this machine (ssh -R)",
+        description="LISTEN is [HOST:]PORT on the target (default host 127.0.0.1); TO is "
+        "[HOST:]PORT as seen from this machine (default 127.0.0.1).",
+    )
+    rev.add_argument("listen", metavar="LISTEN")
+    rev.add_argument("to", metavar="TO")
+    rev.set_defaults(func=cmd_forward)
 
     cov = sub.add_parser("cov", help="code coverage of programs run on the target")
     csub = cov.add_subparsers(dest="cov_command", required=True, metavar="ACTION")

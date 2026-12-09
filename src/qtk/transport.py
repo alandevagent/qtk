@@ -42,6 +42,8 @@ class Transport(Protocol):
         """Yield the command's stdout line by line as it arrives (for live logs)."""
         ...
 
+    def forward(self, flag: str, spec: str) -> int: ...
+
     def push(self, local: Path, remote: str) -> None: ...
 
     def pull(self, remote: str, local: Path) -> None: ...
@@ -78,6 +80,15 @@ class SshTransport:
         args.append(self._destination())
         if command is not None:
             args.append(command)
+        return args
+
+    def forward_args(self, flag: str, spec: str) -> list[str]:
+        """ssh that only holds a tunnel open: -L (host port to target) or -R (the reverse)."""
+        if flag not in ("-L", "-R"):
+            raise ValueError(flag)
+        args = ["ssh", "-p", str(self.target.port), *self._common_options()]
+        args += ["-o", "BatchMode=yes", "-o", "ExitOnForwardFailure=yes"]
+        args += ["-o", "ServerAliveInterval=15", "-N", flag, spec, self._destination()]
         return args
 
     def scp_args(self, sources: list[str], dest: str, *, recursive: bool) -> list[str]:
@@ -131,6 +142,11 @@ class SshTransport:
         _require("ssh")
         tty = sys.stdin.isatty()
         return subprocess.run(self.ssh_args(command, tty=tty), check=False).returncode
+
+    def forward(self, flag: str, spec: str) -> int:
+        """Hold a tunnel open in the foreground until ssh exits or the user presses Ctrl+C."""
+        _require("ssh")
+        return subprocess.run(self.forward_args(flag, spec), check=False).returncode
 
     def lines(self, command: str) -> Iterator[str]:
         _require("ssh")
