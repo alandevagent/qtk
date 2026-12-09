@@ -14,7 +14,7 @@ import re
 import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
@@ -84,7 +84,7 @@ def detect(binary: Path) -> Framework:
     data = binary.read_bytes()
     if b"gtest_output" in data:  # GoogleTest's --gtest_output flag
         return "gtest"
-    if b"CppUTest" in data and b"-ojunit" in data:
+    if b"CppUTest" in data and b"junit" in data:  # -o junit is parsed as "-o" + "junit"
         return "cpputest"
     if b"--reporter" in data and b"junit" in data:  # Catch2's -r/--reporter junit
         return "catch2"
@@ -156,13 +156,20 @@ def _run_one(
             stdout=run.stdout,
             stderr=run.stderr,
         )
-        result.timed_out = run.returncode == device.TIMED_OUT
+        # 124 (or 137 when -k had to kill it) only means "timed out" once the limit has passed;
+        # before that it is the program's own exit code.
+        result.timed_out = (
+            run.returncode in (device.TIMED_OUT, device.KILLED_AFTER_TIMEOUT)
+            and result.seconds >= options.timeout
+        )
         if run.returncode > 128 and not result.timed_out:
             result.signal = _SIGNALS.get(run.returncode - 128, f"signal {run.returncode - 128}")
         if framework != "plain":
             result.cases = _pull_reports(
                 transport, framework, remote_dir, Path(tmp), binary, result
             )
+        if result.signal and not dump_dir and options.backtrace:
+            result.notes.append("no backtrace: dumper is not running with a -d directory")
         if result.signal and dump_dir:
             _attach_backtrace(
                 transport, binary, remote_dir, dump_dir, Path(tmp), result, backtracer
@@ -260,11 +267,3 @@ def _tail(text: str, lines: int = 40) -> str:
 
 def all_cases(results: Sequence[BinaryResult]) -> list[junit.Case]:
     return [case for result in results for case in result.cases]
-
-
-def retag(results: Sequence[BinaryResult], suite_prefix: str) -> list[BinaryResult]:
-    """Prefix every suite with e.g. the target name, so several runs can share one report."""
-    return [
-        replace(r, cases=[replace(c, suite=f"{suite_prefix}.{c.suite}") for c in r.cases])
-        for r in results
-    ]

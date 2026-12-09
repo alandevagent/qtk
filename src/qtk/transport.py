@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 from collections.abc import Iterator
@@ -144,9 +145,30 @@ class SshTransport:
         return subprocess.run(self.ssh_args(command, tty=tty), check=False).returncode
 
     def forward(self, flag: str, spec: str) -> int:
-        """Hold a tunnel open in the foreground until ssh exits or the user presses Ctrl+C."""
+        """Hold a tunnel open in the foreground until ssh exits or the user presses Ctrl+C.
+
+        Ctrl+C reaches ssh and us at once, and ssh may exit first (code 255). The handler
+        remembers it, so an interrupted tunnel always raises KeyboardInterrupt, never an error.
+        """
         _require("ssh")
-        return subprocess.run(self.forward_args(flag, spec), check=False).returncode
+        proc = subprocess.Popen(self.forward_args(flag, spec))
+        interrupted = False
+
+        def on_sigint(_signum: int, _frame: object) -> None:
+            nonlocal interrupted
+            interrupted = True
+            proc.terminate()
+
+        previous = signal.signal(signal.SIGINT, on_sigint)
+        try:
+            code = proc.wait()
+        finally:
+            signal.signal(signal.SIGINT, previous)
+            if proc.poll() is None:
+                proc.kill()
+        if interrupted:
+            raise KeyboardInterrupt
+        return code
 
     def lines(self, command: str) -> Iterator[str]:
         _require("ssh")

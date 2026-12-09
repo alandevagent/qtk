@@ -111,7 +111,9 @@ def test_crash_gets_a_backtrace_and_others_still_run(tmp_path: Path) -> None:
     assert fine.passed and [c.status for c in fine.cases] == ["passed"]
 
 
-def test_hang_is_a_timeout_error(tmp_path: Path) -> None:
+def test_hang_is_a_timeout_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    clock = iter(range(0, 1000, 10))  # every reading 10 s later: the 2 s limit has passed
+    monkeypatch.setattr(testing.time, "monotonic", lambda: next(clock))
     fake = fake_target({"hang": 124})
     [result] = testing.run_tests(
         fake, [program(tmp_path, "hang")], testing.TestOptions(timeout=2), backtracer=fake_backtrace
@@ -172,3 +174,19 @@ def test_cli_json_and_exit_code_zero_when_all_pass(
         "errors": 0,
         "skipped": 0,
     }
+
+
+def test_exit_124_before_the_limit_is_the_programs_own_code(tmp_path: Path) -> None:
+    [result] = testing.run_tests(
+        fake_target({"quick": 124}), [program(tmp_path, "quick")], testing.TestOptions()
+    )
+    assert not result.timed_out
+    assert [(c.status, c.message) for c in result.cases] == [("failed", "exit code 124")]
+
+
+def test_crash_without_dumper_dir_says_why(tmp_path: Path) -> None:
+    fake = fake_target({"crashy": 139})
+    responder = fake.responder
+    fake.responder = lambda c: RunResult(0, "") if c == "pidin arg" else responder(c)
+    [result] = testing.run_tests(fake, [program(tmp_path, "crashy")], testing.TestOptions())
+    assert result.notes == ["no backtrace: dumper is not running with a -d directory"]

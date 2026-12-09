@@ -138,6 +138,8 @@ def run(
         "UBSAN_OPTIONS": "print_stacktrace=1",
         **(options.env or {}),
     }
+    if options.env and "LD_LIBRARY_PATH" in options.env:  # keep the runtimes findable
+        env["LD_LIBRARY_PATH"] = f"{LIB_DIR}:{options.env['LD_LIBRARY_PATH']}"
     with device.staging(transport) as remote_dir:
         run_result = device.run(
             transport,

@@ -7,16 +7,30 @@ set -euo pipefail
 
 CACHE="${QTK_CACHE:-$HOME/.cache/qtk}"
 VARIANT="${VARIANT:-gcc_ntox86_64}"
-GTEST_TAG=v1.15.2
-CATCH2_TAG=v2.13.10
 mkdir -p "$CACHE"
 
-fetch() { # name tag url
-  [ -d "$CACHE/$1" ] || git -c advice.detachedHead=false clone -q --depth 1 --branch "$2" "$3" "$CACHE/$1"
+# Only x86_64 has been built and run on QNX 8.0 so far; its archiver is named like this.
+case "$VARIANT" in
+  gcc_ntox86_64) AR=x86_64-pc-nto-qnx8.0.0-ar ;;
+  *) echo "VARIANT=$VARIANT is not verified yet; only gcc_ntox86_64 is" >&2; exit 2 ;;
+esac
+
+fetch() { # name tag commit url: clone the tag, check it is the commit we reviewed
+  local dest="$CACHE/$1"
+  [ -d "$dest" ] && return
+  local tmp
+  tmp=$(mktemp -d "$CACHE/.fetch-XXXXXX")
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$2" "$4" "$tmp"
+  if [ "$(git -C "$tmp" rev-parse HEAD)" != "$3" ]; then
+    rm -rf "$tmp"
+    echo "$1 $2 is not commit $3; refusing to use it" >&2
+    exit 1
+  fi
+  mv "$tmp" "$dest" # only a complete, checked clone lands in the cache
 }
 
-fetch googletest "$GTEST_TAG" https://github.com/google/googletest.git
-fetch catch2 "$CATCH2_TAG" https://github.com/catchorg/Catch2.git
+fetch googletest v1.15.2 b514bdc898e2951020cbdca1304b75f5950d1f59 https://github.com/google/googletest.git
+fetch catch2 v2.13.10 182c910b4b63ff587a3440e08f84f70497e49a81 https://github.com/catchorg/Catch2.git
 
 # GoogleTest: two translation units, no cmake needed.
 out="$CACHE/googletest/qnx-$VARIANT"
@@ -27,7 +41,7 @@ if [ ! -f "$out/libgtest_main.a" ]; then
     q++ -V"$VARIANT" -std=gnu++17 -O1 -g -I"$src/include" -I"$src" -c "$src/src/$unit.cc" \
       -o "$out/$unit.o"
   done
-  x86_64-pc-nto-qnx8.0.0-ar rcs "$out/libgtest.a" "$out/gtest-all.o"
-  x86_64-pc-nto-qnx8.0.0-ar rcs "$out/libgtest_main.a" "$out/gtest_main.o"
+  "$AR" rcs "$out/libgtest.a" "$out/gtest-all.o"
+  "$AR" rcs "$out/libgtest_main.a" "$out/gtest_main.o"
 fi
 echo "$CACHE"

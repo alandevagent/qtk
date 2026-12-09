@@ -164,7 +164,9 @@ def test_run_command_with_target_timeout_and_prefix() -> None:
         args=["uaf"], env={"ASAN_OPTIONS": "exitcode=86"}, target_timeout=30, prefix=("on", "-ad")
     )
     line = device.build_run_command("/tmp/qtk/r-1/prog", options)
-    assert "ASAN_OPTIONS=exitcode=86 timeout -k 5 30 on -ad /tmp/qtk/r-1/prog uaf" in line
+    # The environment reaches the program only, not `timeout` or `on`.
+    assert "&& timeout -k 5 30 on -ad env ASAN_OPTIONS=exitcode=86 /tmp/qtk/r-1/prog uaf;" in line
+    assert device.seconds_arg(1e6) == "1000000" and device.seconds_arg(2.5) == "2.5"
 
 
 def test_staging_creates_a_stamped_folder_and_removes_it() -> None:

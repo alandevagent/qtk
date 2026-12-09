@@ -72,13 +72,20 @@ def build_run_command(remote_binary: str, options: RunOptions) -> str:
     for name in options.env or {}:
         if not _ENV_NAME_RE.match(name):
             raise QtkError(f"invalid environment variable name: {name!r}")
-    env = [f"{name}={quote(value)}" for name, value in (options.env or {}).items()]
+    env = [f"{name}={value}" for name, value in (options.env or {}).items()]
     workdir = options.cwd or posixpath.dirname(remote_binary)
-    words: list[str] = []
+    wrappers: list[str] = []
     if options.target_timeout is not None:
-        words += ["timeout", "-k", "5", f"{options.target_timeout:g}"]
-    words += [*options.prefix, remote_binary, *options.args]
-    program = " ".join([*env, quote(*words)])
+        wrappers += ["timeout", "-k", "5", seconds_arg(options.target_timeout)]
+    wrappers += options.prefix
+    if wrappers:
+        # The environment is for the program only (LD_PRELOAD=librcheck.so must not reach
+        # `timeout` or `on`), so it goes after the wrappers, through env(1).
+        program = quote(*wrappers, *(["env", *env] if env else []), remote_binary, *options.args)
+    else:
+        # NAME='value' stays an unquoted assignment word, or the shell would run it as a command.
+        assigned = [f"{name}={quote(value)}" for name, value in (options.env or {}).items()]
+        program = " ".join([*assigned, quote(remote_binary, *options.args)])
     line = f"cd {quote(workdir)} && {program}"
     if options.keep:
         return line
@@ -87,6 +94,12 @@ def build_run_command(remote_binary: str, options: RunOptions) -> str:
 
 
 TIMED_OUT = 124  # exit code of the target's `timeout` utility when it stopped the program
+KILLED_AFTER_TIMEOUT = 137  # 128 + SIGKILL: the program ignored SIGTERM and `-k` killed it
+
+
+def seconds_arg(seconds: float) -> str:
+    """A duration for the target's `timeout`: plain decimal, never exponent notation."""
+    return f"{seconds:.3f}".rstrip("0").rstrip(".") or "0"
 
 
 @contextmanager

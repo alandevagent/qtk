@@ -88,7 +88,7 @@ def test_sanitize_installs_runtimes_disables_aslr_and_symbolises(
     pushes = [c[2] for c in fake.calls if c[0] == "push"]
     assert "/tmp/qtk/lib/libasan.so.8" in pushes and "/tmp/qtk/lib/libubsan.so.1" in pushes
     run_cmd = next(c[1] for c in fake.calls if "LD_LIBRARY_PATH" in c[1])
-    assert "ASAN_OPTIONS=exitcode=86" in run_cmd and " on -ad /tmp/qtk/r-" in run_cmd
+    assert "ASAN_OPTIONS=exitcode=86" in run_cmd and " on -ad env LD_LIBRARY_PATH=" in run_cmd
     assert run_cmd.endswith("/overflow-san uaf")
     [finding] = result.findings
     assert finding.stack[:2] == ["read_after_free (overflow.c:19)", "main (overflow.c:37)"]
@@ -149,3 +149,14 @@ def test_cli_json_and_junit(
     assert data["findings"][0]["kind"] == "heap-buffer-overflow"
     assert "stacks not symbolised" in data["notes"][0]
     assert 'failures="1"' in out.read_text(encoding="utf-8")
+
+
+def test_user_library_path_keeps_the_runtimes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sdk_libs(tmp_path, monkeypatch)
+    fake = target("", 0, libs_present=True)
+    options = sanitize.SanitizeOptions(env={"LD_LIBRARY_PATH": "/opt/app/lib"})
+    sanitize.run(fake, san_binary(tmp_path), options)
+    run_cmd = next(c[1] for c in fake.calls if "LD_LIBRARY_PATH" in c[1])
+    assert "LD_LIBRARY_PATH=/tmp/qtk/lib:/opt/app/lib" in run_cmd
