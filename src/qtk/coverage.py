@@ -13,7 +13,6 @@ How it works (verified on QNX 8.0, see the qnx-target skill):
 from __future__ import annotations
 
 import json
-import os
 import posixpath
 import re
 import shutil
@@ -26,7 +25,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from qtk import device
+from qtk import device, sdk
 from qtk.errors import QtkError
 from qtk.transport import RunResult, Transport, quote
 
@@ -290,20 +289,7 @@ def _run_gcovr(args: list[str]) -> subprocess.CompletedProcess[str]:
 
 def find_gcov(explicit: str | None) -> str:
     """The SDK gcov: --gcov, else on PATH, else in $QNX_HOST (set by qnxsdp-env.sh)."""
-    if explicit:
-        found = shutil.which(explicit)
-        if found is None:
-            raise QtkError(f"gcov not found: {explicit}")
-        return found
-    found = shutil.which(DEFAULT_GCOV)
-    if found:
-        return found
-    qnx_host = os.environ.get("QNX_HOST")
-    if qnx_host:
-        candidate = Path(qnx_host) / "usr" / "bin" / DEFAULT_GCOV
-        if candidate.is_file():
-            return str(candidate)
-    raise QtkError(f"cannot find {DEFAULT_GCOV}; source the SDK's qnxsdp-env.sh or pass --gcov")
+    return sdk.find_tool(DEFAULT_GCOV, explicit, option="--gcov")
 
 
 def gcovr_args(options: ReportOptions, gcov: str, summary_json: Path) -> list[str]:

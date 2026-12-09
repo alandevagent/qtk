@@ -1,0 +1,5 @@
+overflow.c:30:18: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+    #0 0x8049643  (/data/var/tmp/qtk/v1/overflow-san+0x1643)
+    #1 0x80497b9  (/data/var/tmp/qtk/v1/overflow-san+0x17b9)
+    #2 0x8049435  (/data/var/tmp/qtk/v1/overflow-san+0x1435)
+

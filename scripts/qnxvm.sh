@@ -6,6 +6,7 @@ set -euo pipefail
 SDP="${QNX_SDP:-$HOME/qnx800}"
 VM_DIR="${QNX_VM_DIR:-$HOME/qnx_vm}"
 KEY="${QNX_SSH_KEY:-$HOME/.ssh/id_ed25519}"
+RAM="${QNX_VM_RAM:-4G}" # AddressSanitizer on QNX refuses to start with less than 3 GB
 UNIT=qnxvm
 SSH_ALIAS=qnxvm
 
@@ -22,7 +23,7 @@ vm_ip() {
 build() {
   [ -f "$KEY" ] || ssh-keygen -q -t ed25519 -N "" -f "$KEY"
   mkdir -p "$VM_DIR"
-  (cd "$VM_DIR" && sdp_env && mkqnximage --type=qemu --arch=x86_64 --ssh-ident="$KEY.pub" \
+  (cd "$VM_DIR" && sdp_env && mkqnximage --type=qemu --arch=x86_64 --ram="$RAM" --ssh-ident="$KEY.pub" \
     --hostname=qnxvm --data-size=512 --noprompt)
 }
 

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from qtk import bugreport, device
+from qtk import bugreport, cores, device
 from qtk.cli import format_log, main
 from qtk.errors import QtkError
 from qtk.parsers import parse_slog2_line
@@ -210,12 +210,12 @@ def test_format_log_plain_and_colored() -> None:
     ],
 )
 def test_find_dump_dir(args: str, expected: str | None) -> None:
-    assert bugreport.find_dump_dir(args) == expected
+    assert cores.find_dump_dir(args) == expected
 
 
 def test_list_cores_skips_directories() -> None:
     fake = FakeTransport(responder=qnx_responder)
-    assert bugreport.list_cores(fake, "/data/var/dumper") == [
+    assert cores.list_cores(fake, "/data/var/dumper") == [
         ("crashy.core", 4096),
         ("huge core.core", 99999999),
     ]
@@ -223,7 +223,7 @@ def test_list_cores_skips_directories() -> None:
 
 
 def test_parse_ls_real_qnx_output() -> None:
-    assert bugreport.parse_ls(LS_REAL) == [("crashy.core", 1658880)]
+    assert cores.parse_ls(LS_REAL) == [("crashy.core", 1658880)]
 
 
 def test_bugreport_zip_contents(tmp_path: Path) -> None:

@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import posixpath
 import re
 from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,7 +33,10 @@ class RunOptions:
     cwd: str | None = None
     remote_dir: str = REMOTE_WORKDIR
     keep: bool = False
-    timeout: float | None = None
+    timeout: float | None = None  # host side: stop waiting (the program may keep running)
+    # On the target: `timeout -k 5 N` kills the program after N seconds; exit code 124 then.
+    target_timeout: float | None = None
+    prefix: Sequence[str] = ()  # words before the program, e.g. ("on", "-ad") for ASLR off
 
 
 PIDIN_COMMAND = f"pidin -F {quote(PIDIN_FORMAT)}"
@@ -69,12 +74,40 @@ def build_run_command(remote_binary: str, options: RunOptions) -> str:
             raise QtkError(f"invalid environment variable name: {name!r}")
     env = [f"{name}={quote(value)}" for name, value in (options.env or {}).items()]
     workdir = options.cwd or posixpath.dirname(remote_binary)
-    program = " ".join([*env, quote(remote_binary, *options.args)])
+    words: list[str] = []
+    if options.target_timeout is not None:
+        words += ["timeout", "-k", "5", f"{options.target_timeout:g}"]
+    words += [*options.prefix, remote_binary, *options.args]
+    program = " ".join([*env, quote(*words)])
     line = f"cd {quote(workdir)} && {program}"
     if options.keep:
         return line
     # Run, remember the exit code, clean up, then exit with the program's code.
     return f"{line}; rc=$?; rm -f {quote(remote_binary)}; exit $rc"
+
+
+TIMED_OUT = 124  # exit code of the target's `timeout` utility when it stopped the program
+
+
+@contextmanager
+def staging(transport: Transport, *, keep: bool = False) -> Iterator[str]:
+    """A fresh folder on the target for one run's binary and output files.
+
+    It holds a `.stamp` file created before the run, so files the run produces (core dumps,
+    reports) can be told apart from older ones with `[ file -nt stamp ]`. Removed afterwards
+    unless keep is set.
+    """
+    remote_dir = posixpath.join(REMOTE_WORKDIR, f"r-{os.urandom(6).hex()}")
+    run_checked(
+        transport,
+        f"mkdir -p {quote(remote_dir)} && : > {quote(posixpath.join(remote_dir, '.stamp'))}",
+        f"cannot prepare {remote_dir} on target",
+    )
+    try:
+        yield remote_dir
+    finally:
+        if not keep:
+            transport.run(f"rm -rf {quote(remote_dir)}")
 
 
 def run(

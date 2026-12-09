@@ -1,0 +1,53 @@
+=================================================================
+==1224725==ERROR: AddressSanitizer: heap-use-after-free on address 0x000009e00f70 at pc 0x000008049539 bp 0x000000081be0 sp 0x000000081bc0
+READ of size 1 at 0x000009e00f70 thread T0
+    #0 0x8049538  (/data/var/tmp/qtk/v1/overflow-san+0x1538)
+    #1 0x8049725  (/data/var/tmp/qtk/v1/overflow-san+0x1725)
+    #2 0x8049435  (/data/var/tmp/qtk/v1/overflow-san+0x1435)
+
+0x000009e00f70 is located 0 bytes inside of 16-byte region [0x000009e00f70,0x000009e00f80)
+freed by thread T0 here:
+    #0 0x100091610  (/data/var/tmp/qtk/lib/libasan.so.8+0x55610)
+    #1 0x80494e3  (/data/var/tmp/qtk/v1/overflow-san+0x14e3)
+    #2 0x8049725  (/data/var/tmp/qtk/v1/overflow-san+0x1725)
+    #3 0x8049435  (/data/var/tmp/qtk/v1/overflow-san+0x1435)
+
+previously allocated by thread T0 here:
+    #0 0x10009279f  (/data/var/tmp/qtk/lib/libasan.so.8+0x5679f)
+    #1 0x80494a2  (/data/var/tmp/qtk/v1/overflow-san+0x14a2)
+    #2 0x8049725  (/data/var/tmp/qtk/v1/overflow-san+0x1725)
+    #3 0x8049435  (/data/var/tmp/qtk/v1/overflow-san+0x1435)
+
+SUMMARY: AddressSanitizer: heap-use-after-free (/data/var/tmp/qtk/v1/overflow-san+0x1538) 
+Shadow bytes around the buggy address:
+  0x0003013c0190: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0003013c01a0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0003013c01b0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0003013c01c0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0003013c01d0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x0003013c01e0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa[fd]fd
+  0x0003013c01f0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0003013c0200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0003013c0210: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0003013c0220: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0003013c0230: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==1224725==ABORTING

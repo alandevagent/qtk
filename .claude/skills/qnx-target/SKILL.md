@@ -78,3 +78,32 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - After a rebuild, `.gcda` older than its `.gcno` is dropped by `cov run` instead of being merged.
 - gcovr `--exclude` regexes match the path relative to the *current directory* (not `--root`):
   `'test_.*'` only works when run from the source folder; `'.*test_.*'` works from anywhere.
+
+## Timeouts, crashes and backtraces (verified 2026-12-09)
+- The target has `/system/bin/timeout` (GNU-like, no usage text): `timeout -k 2 T prog` exits **124**
+  when it times out (SIGTERM), `-s KILL` gives 137. A shell `sleep`-based watchdog does NOT work:
+  sshd keeps the session open until the sleep ends.
+- `/tmp` on the target is `/data/var/tmp`. A segfault exits **139** and dumper writes
+  `/data/var/dumper/<name>.core`; `[ core -nt stamp ]` (test -nt) works in QNX `sh` for "fresh".
+- Host gdb: `ntox86_64-gdb -nx -batch -iex "set auto-load off" -ex bt BINARY CORE` gives a full
+  symbolised backtrace for a `-g` build (fixture: `gdb_bt_crashy.txt`). `coreinfo CORE` also works.
+
+## librcheck memory analysis (verified; output format is undocumented, fixture `rcheck_leaky_traced.txt`)
+- On the VM image: `librcheck.so`, `libunwind.so.8`. Run with
+  `LD_PRELOAD=librcheck.so MALLOC_FILE=<path> MALLOC_DUMP_LEAKS=1 MALLOC_TRACEBTDEPTH=8 MALLOC_START_TRACING=1`.
+- The file is an event stream: `EV={n,..,LIB,pid,type=load,lib={file="…",text=0xBASE,sz=…}}`,
+  `EV={…,ALLOC|FREE,pid,loc={fn=malloc,bt={0x…,…}},ptr={…}}` and
+  `EV={…,LEAK,pid,dh={uptr=0x…,fn=malloc,sz=40,usz=32,flag={use},bt={0x…,…}}}`, each followed by `E`.
+- Without `MALLOC_START_TRACING=1` the LEAK event has no `bt`. Symbolise with
+  `ntox86_64-addr2line -f -C -e BINARY <addr - text base of that binary>` (binaries are PIE).
+
+## Sanitizers (verified)
+- Compile `-fsanitize=address,undefined` and link with `-fsanitize=… -lasan -lubsan` (qcc does not add
+  the libraries). SDK libs: `$QNX_TARGET/x86_64/lib/libasan.so.8`, `libubsan.so.1`; the VM image lacks
+  them, so push them to e.g. `/tmp/qtk/lib` and set `LD_LIBRARY_PATH`.
+- ASan on QNX needs **≥ 3 GB RAM** ("This sanitizer needs at least 3G of RAM") and **ASLR off**: run it as
+  `on -ad ./prog`. The VM runs with `OPT_RAM='4G'` in `~/qnx_vm/local/options` (qnxvm.sh builds new VMs with 4G).
+- Reports go to stderr (same text as `log_path` files); `ASAN_OPTIONS=exitcode=86` marks ASan findings.
+  UBSan only prints `file:line:col: runtime error: …` and keeps going (exit 0) unless `halt_on_error=1`.
+  Frames look like `#0 0x8049538  (/path/prog+0x1538)`; `addr2line -e prog 0x1538` resolves the offset.
+  Fixtures: `asan_uaf.txt`, `asan_overflow.txt`, `ubsan_signed.txt`.
