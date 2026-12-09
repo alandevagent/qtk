@@ -14,23 +14,22 @@ $ qtk run build-plain/test_ringbuf --quick
 $ qtk ps sshd
      PID     PPID   UID  THR  STATES                       PATH
   249870        1     0    1  SIGWAITINFO                  /system/bin/sshd
-25976834   249870     0    1  SIGWAITINFO                  /system/bin/sshd-session
-25989138 25976834     0    1  SIGWAITINFO                  /system/bin/sshd-session
-26398742   249870     0    1  SIGWAITINFO                  /system/bin/sshd-session
-26411031 26398742     0    1  REPLY                        /system/bin/sshd-session
+29745154   249870     0    1  SIGWAITINFO                  /system/bin/sshd-session
+29757458 29745154     0    1  SIGWAITINFO                  /system/bin/sshd-session
+30584852   249870     0    1  SIGWAITINFO                  /system/bin/sshd-session
+30597141 30584852     0    1  RUNNING                      /system/bin/sshd-session
 [exit 0]
 
 $ qtk ps --blocked
 ksh (57351/1) REPLY: waiting for a reply from devc-ser8250 (49157)
-sshd-session (26447895/1) REPLY: waiting for a reply from io-sock (163853)
-pidin (26451993/1) REPLY: waiting for a reply from procnto-smp-instr (1)
+pidin (30638105/1) REPLY: waiting for a reply from procnto-smp-instr (1)
 [exit 0]
 
 $ qtk run build-plain/slog_hello 'hello from the qtk demo'
 [exit 0]
 
 $ qtk logs --buffer qtk_test --tail 1
-Dec 09 14:25:41.831 WARN qtk_test[26607641] main: hello from the qtk demo
+Dec 09 14:49:35.244 WARN qtk_test[30793753] main: hello from the qtk demo
 [exit 0]
 
 $ qtk bugreport --no-cores -o /tmp/qtk-demo-bugreport.zip

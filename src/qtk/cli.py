@@ -20,6 +20,10 @@ from qtk.transport import SshTransport, Transport
 TransportFactory = Callable[[Target], Transport]
 
 
+def _print_json(data: Any) -> None:
+    print(json.dumps(data, indent=2))
+
+
 def _emit(args: argparse.Namespace, data: Any, text: str) -> None:
     print(json.dumps(data, indent=2) if args.json else text)
 
@@ -48,7 +52,7 @@ def cmd_target_list(args: argparse.Namespace, store: TargetStore, _: TransportFa
         for t in sorted(store.targets.values(), key=lambda t: t.name)
     ]
     if args.json:
-        _emit(args, rows, "")
+        _print_json(rows)
     elif not rows:
         print("no targets; add one with: qtk target add <name> <host>")
     else:
@@ -124,10 +128,8 @@ def cmd_run(args: argparse.Namespace, store: TargetStore, make: TransportFactory
         make(store.resolve(args.target)), Path(args.binary), options, stream=not args.json
     )
     if args.json:
-        _emit(
-            args,
-            {"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr},
-            "",
+        _print_json(
+            {"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
         )
     return result.returncode
 
@@ -146,7 +148,7 @@ def cmd_ps(args: argparse.Namespace, store: TargetStore, make: TransportFactory)
         return _print_blocked(args, threads, {t.pid: t.name for t in every})
     if args.threads:
         if args.json:
-            _emit(args, [t.to_dict() for t in threads], "")
+            _print_json([t.to_dict() for t in threads])
             return 0
         print(
             f"{'PID':>8} {'TID':>4} {'PRIO':>5} {'STATE':<12} {'BLOCKED':<14} {'THREAD':<20} NAME"
@@ -160,7 +162,7 @@ def cmd_ps(args: argparse.Namespace, store: TargetStore, make: TransportFactory)
         return 0
     procs = parsers.group_processes(threads)
     if args.json:
-        _emit(args, [p.to_dict() for p in procs], "")
+        _print_json([p.to_dict() for p in procs])
         return 0
     print(f"{'PID':>8} {'PPID':>8} {'UID':>5} {'THR':>4}  {'STATES':<28} PATH")
     for p in procs:
@@ -189,7 +191,7 @@ def _print_blocked(
             }
         )
     if args.json:
-        _emit(args, rows, "")
+        _print_json(rows)
         return 0
     if not rows:
         print("no threads are SEND- or REPLY-blocked")
@@ -252,9 +254,9 @@ def cmd_logs(args: argparse.Namespace, store: TargetStore, make: TransportFactor
         return 0
     entries = device.logs(transport, log_filter, buffers=args.buffer or ())
     if args.tail is not None:
-        entries = entries[len(entries) - args.tail :] if args.tail else []
+        entries = entries[max(0, len(entries) - args.tail) :]  # --tail 0 gives none
     if args.json:
-        _emit(args, [e.to_dict() for e in entries], "")
+        _print_json([e.to_dict() for e in entries])
     else:
         for entry in entries:
             print(format_log(entry, color=color))
@@ -320,7 +322,7 @@ def cmd_cov_run(args: argparse.Namespace, store: TargetStore, make: TransportFac
     if result.unmatched:
         notes.append(f"qtk: coverage: ignored, outside {build_dir}: {', '.join(result.unmatched)}")
     if args.json:
-        _emit(args, result.to_dict() | {"stdout": result.stdout, "stderr": result.stderr}, "")
+        _print_json(result.to_dict())
     else:
         print("\n".join(notes), file=sys.stderr)
     return result.returncode
@@ -339,13 +341,12 @@ def cmd_cov_report(args: argparse.Namespace, store: TargetStore, make: Transport
     summary = coverage.report(options)
     passed = options.fail_under is None or summary.line_percent >= options.fail_under
     data = summary.to_dict() | {"fail_under": options.fail_under, "passed": passed}
-    if options.html is not None:
-        data["html"] = str(options.html / "index.html")
+    lines = [summary.text.rstrip()]
+    if options.html_index is not None:
+        data["html"] = str(options.html_index)
+        lines.append(f"HTML report: {options.html_index}")
     if options.cobertura is not None:
         data["cobertura"] = str(options.cobertura)
-    lines = [summary.text.rstrip()]
-    if options.html is not None:
-        lines.append(f"HTML report: {options.html / 'index.html'}")
     _emit(args, data, "\n".join(lines))
     if not passed:
         sys.stdout.flush()  # keep the table above the verdict when both go to one log
@@ -501,7 +502,12 @@ def build_parser() -> argparse.ArgumentParser:
     bug = sub.add_parser("bugreport", parents=[common], help="collect target state into a zip")
     bug.add_argument("-o", "--output", help="zip file (default: bugreport-<target>-<time>.zip)")
     bug.add_argument("--no-cores", action="store_true", help="don't copy core dumps")
-    bug.add_argument("--max-core-mb", type=int, default=64, help="skip core files larger than this")
+    bug.add_argument(
+        "--max-core-mb",
+        type=int,
+        default=bugreport.MAX_CORE_BYTES // 2**20,
+        help="skip core files larger than this",
+    )
     bug.set_defaults(func=cmd_bugreport)
 
     return parser

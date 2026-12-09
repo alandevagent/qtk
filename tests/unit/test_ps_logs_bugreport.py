@@ -108,6 +108,17 @@ def test_logs_grep_pid_and_tail(store: TargetStore, capsys: pytest.CaptureFixtur
     assert entries[0]["pid"] == 28676
 
 
+def test_logs_tail_larger_than_the_log_keeps_everything(
+    store: TargetStore, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = FakeTransport(responder=qnx_responder)
+    main(["logs", "--json"], store=store, transport_factory=lambda _t: fake)
+    everything = json.loads(capsys.readouterr().out)
+    args = ["logs", "--tail", str(len(everything) + 5), "--json"]
+    main(args, store=store, transport_factory=lambda _t: fake)
+    assert json.loads(capsys.readouterr().out) == everything
+
+
 def test_logs_tail_zero_and_follow_conflict(
     store: TargetStore, capsys: pytest.CaptureFixture[str]
 ) -> None:

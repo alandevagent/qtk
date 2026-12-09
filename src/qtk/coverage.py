@@ -22,7 +22,7 @@ import sys
 import tempfile
 import uuid
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -46,15 +46,15 @@ class GcdaMapping:
     unmatched: tuple[str, ...] = ()  # embedded paths with no .gcno under the build dir
 
 
-@dataclass
+@dataclass(frozen=True)
 class CovRunResult:
     returncode: int
-    updated: list[str] = field(default_factory=list)  # .gcda files written in the build dir
-    missing: list[str] = field(default_factory=list)  # expected but not produced
-    unmatched: list[str] = field(default_factory=list)
-    stale: list[str] = field(default_factory=list)  # old-build .gcda dropped, not merged
-    stdout: str = ""
-    stderr: str = ""
+    updated: list[str]  # .gcda files written in the build dir
+    missing: list[str]  # expected but not produced
+    unmatched: list[str]  # embedded paths outside the build dir
+    stale: list[str]  # old-build .gcda dropped, not merged
+    stdout: str
+    stderr: str
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -63,6 +63,8 @@ class CovRunResult:
             "missing": self.missing,
             "unmatched": self.unmatched,
             "stale": self.stale,
+            "stdout": self.stdout,
+            "stderr": self.stderr,
         }
 
 
@@ -184,9 +186,9 @@ def run(
                 transport.run(f"rm -rf {quote(remote_dir)}")
         updated, missing = [], []
         for rel in mapping.files:
-            source = pulled.joinpath(*PurePosixPath(rel).parts)
+            source = pulled / rel
             if source.is_file():
-                dest = build_dir.joinpath(*PurePosixPath(rel).parts)
+                dest = build_dir / rel
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, dest)
                 updated.append(rel)
@@ -222,21 +224,23 @@ def _seed_target(
                 existing.unlink()
                 stale.append(rel)
                 continue
-            target = stage.joinpath(*PurePosixPath(rel).parts)
+            target = stage / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(existing, target)
             seeded += 1
     parent = posixpath.dirname(remote_dir)
-    prepare = transport.run(f"mkdir -p {quote(parent)} && rm -rf {quote(remote_dir)}")
-    if prepare.returncode != 0:
-        raise QtkError(f"cannot prepare {parent} on target: {prepare.stderr.strip()}")
+    device.run_checked(
+        transport,
+        f"mkdir -p {quote(parent)} && rm -rf {quote(remote_dir)}",
+        f"cannot prepare {parent} on target",
+    )
     if seeded:
         # remote_dir does not exist yet, so scp -r creates it with the stage's contents.
         transport.push(stage, remote_dir)
     else:
-        made = transport.run(f"mkdir -p {quote(remote_dir)}")
-        if made.returncode != 0:
-            raise QtkError(f"cannot create {remote_dir} on target: {made.stderr.strip()}")
+        device.run_checked(
+            transport, f"mkdir -p {quote(remote_dir)}", f"cannot create {remote_dir} on target"
+        )
     return stale
 
 
@@ -252,6 +256,10 @@ class ReportOptions:
     fail_under: float | None = None  # minimum line coverage, percent
     gcov: str | None = None
     exclude: Sequence[str] = ()  # gcovr --exclude regexes
+
+    @property
+    def html_index(self) -> Path | None:
+        return None if self.html is None else self.html / "index.html"
 
 
 @dataclass(frozen=True)
@@ -303,8 +311,8 @@ def gcovr_args(options: ReportOptions, gcov: str, summary_json: Path) -> list[st
     args += ["--gcov-executable", gcov, "--json-summary", str(summary_json), "--txt", "-"]
     for pattern in options.exclude:
         args += ["--exclude", pattern]
-    if options.html is not None:
-        args += ["--html-details", str(options.html / "index.html")]
+    if options.html_index is not None:
+        args += ["--html-details", str(options.html_index)]
     if options.cobertura is not None:
         args += ["--cobertura", str(options.cobertura)]
     args.append(str(options.build_dir))

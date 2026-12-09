@@ -9,14 +9,16 @@ import tempfile
 import time
 import zipfile
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from qtk import __version__
+from qtk.device import PIDIN_COMMAND, slog2info_command
 from qtk.errors import QtkError
-from qtk.parsers import PIDIN_FORMAT, SLOG2INFO_ARGS, group_processes, parse_pidin, parse_slog2
-from qtk.transport import Transport, quote
+from qtk.parsers import group_processes, parse_pidin, parse_slog2
+from qtk.transport import RunResult, Transport, quote
 
 # (file in the zip, command on the target). Failures are recorded, never fatal.
 COMMANDS: tuple[tuple[str, str], ...] = (
@@ -25,10 +27,10 @@ COMMANDS: tuple[tuple[str, str], ...] = (
     ("system/df.txt", "df -h"),
     ("system/ifconfig.txt", "ifconfig"),
     ("processes/pidin.txt", "pidin"),
-    ("processes/pidin_qtk.txt", f"pidin -F {quote(PIDIN_FORMAT)}"),
+    ("processes/pidin_qtk.txt", PIDIN_COMMAND),
     ("processes/pidin_args.txt", "pidin arg"),
     ("processes/pidin_mem.txt", "pidin mem"),
-    ("logs/slog2info.txt", quote("slog2info", *SLOG2INFO_ARGS)),
+    ("logs/slog2info.txt", slog2info_command()),
 )
 
 MAX_CORE_BYTES = 64 * 1024 * 1024
@@ -101,6 +103,13 @@ def list_cores(transport: Transport, dump_dir: str) -> list[tuple[str, int]]:
     return parse_ls(result.stdout) if result.returncode == 0 else []
 
 
+def _try_run(transport: Transport, command: str) -> RunResult | QtkError:
+    try:
+        return transport.run(command, timeout=60)
+    except QtkError as exc:
+        return exc
+
+
 def collect(
     transport: Transport,
     out: Path,
@@ -111,13 +120,19 @@ def collect(
 ) -> BugReport:
     report = BugReport(path=out)
     outputs: dict[str, str] = {}
-    errors: list[str] = []
-    for name, command in COMMANDS:
-        progress(f"collecting {name} ...")
-        try:
-            result = transport.run(command, timeout=60)
-        except QtkError as exc:  # e.g. a timeout: record it and keep collecting
-            errors.append(str(exc))
+    # Each command is its own ssh connection: run a few at once, report them in order.
+    # Four stays well under sshd's default MaxStartups (10 unauthenticated connections).
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        pending = [
+            (name, command, pool.submit(_try_run, transport, command)) for name, command in COMMANDS
+        ]
+        results = []
+        for name, command, future in pending:
+            progress(f"collecting {name} ...")
+            results.append((name, command, future.result()))
+    for name, command, result in results:
+        if isinstance(result, QtkError):  # e.g. a timeout: record it and keep collecting
+            exc = result
             outputs[name] = ""
             report.commands.append(
                 {"file": name, "command": command, "exit_code": None, "error": str(exc)}
@@ -128,10 +143,10 @@ def collect(
             {"file": name, "command": command, "exit_code": result.returncode}
             | ({"stderr": result.stderr.strip()} if result.stderr.strip() else {})
         )
-    if len(errors) == len(COMMANDS):
-        raise QtkError(errors[0])  # nothing collected at all, e.g. target unreachable
+    if all(c["exit_code"] is None for c in report.commands):
+        raise QtkError(report.commands[0]["error"])  # nothing collected, e.g. target unreachable
 
-    report.dump_dir = find_dump_dir(outputs.get("processes/pidin_args.txt", ""))
+    report.dump_dir = find_dump_dir(outputs["processes/pidin_args.txt"])
 
     with tempfile.TemporaryDirectory(prefix="qtk-bugreport-") as tmp:
         core_dir = Path(tmp)
@@ -155,12 +170,12 @@ def collect(
         with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for name, text in outputs.items():
                 zf.writestr(name, text)
-            threads = parse_pidin(outputs.get("processes/pidin_qtk.txt", ""))
+            threads = parse_pidin(outputs["processes/pidin_qtk.txt"])
             zf.writestr(
                 "processes/processes.json",
                 json.dumps([p.to_dict() for p in group_processes(threads)], indent=2),
             )
-            entries = parse_slog2(outputs.get("logs/slog2info.txt", ""))
+            entries = parse_slog2(outputs["logs/slog2info.txt"])
             zf.writestr("logs/slog2info.json", json.dumps([e.to_dict() for e in entries], indent=2))
             for name in report.cores:
                 path = core_dir / name

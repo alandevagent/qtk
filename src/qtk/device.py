@@ -34,6 +34,18 @@ class RunOptions:
     timeout: float | None = None
 
 
+PIDIN_COMMAND = f"pidin -F {quote(PIDIN_FORMAT)}"
+
+
+def run_checked(transport: Transport, command: str, what: str) -> RunResult:
+    """Run a helper command on the target; raise `what: <reason>` if it fails."""
+    result = transport.run(command)
+    if result.returncode != 0:
+        reason = result.stderr.strip() or f"exit code {result.returncode}"
+        raise QtkError(f"{what}: {reason}")
+    return result
+
+
 def push(transport: Transport, local: Path, remote: str) -> str:
     """Copy a file or directory to the target. Returns the remote path written."""
     if remote.endswith("/"):
@@ -74,13 +86,15 @@ def run(
     remote_binary = posixpath.join(options.remote_dir, binary.name)
     # Remove any old copy first: on QNX 8.0, overwriting a binary that was recently run fails
     # ("scp: dest open ... Failure"), while unlinking it and copying anew works.
-    prepare = transport.run(f"mkdir -p {quote(options.remote_dir)} && rm -f {quote(remote_binary)}")
-    if prepare.returncode != 0:
-        raise QtkError(f"cannot prepare {options.remote_dir} on target: {prepare.stderr.strip()}")
+    run_checked(
+        transport,
+        f"mkdir -p {quote(options.remote_dir)} && rm -f {quote(remote_binary)}",
+        f"cannot prepare {options.remote_dir} on target",
+    )
     transport.push(binary, remote_binary)
-    chmod = transport.run(f"chmod +x {quote(remote_binary)}")
-    if chmod.returncode != 0:
-        raise QtkError(f"cannot make {remote_binary} executable: {chmod.stderr.strip()}")
+    run_checked(
+        transport, f"chmod +x {quote(remote_binary)}", f"cannot make {remote_binary} executable"
+    )
     return transport.run(
         build_run_command(remote_binary, options), stream=stream, timeout=options.timeout
     )
@@ -91,10 +105,7 @@ def run(
 
 def ps(transport: Transport) -> list[ThreadInfo]:
     """Every thread on the target, from pidin."""
-    result = transport.run(f"pidin -F {quote(PIDIN_FORMAT)}")
-    if result.returncode != 0:
-        raise QtkError(f"pidin failed: {result.stderr.strip() or result.returncode}")
-    threads = parse_pidin(result.stdout)
+    threads = parse_pidin(run_checked(transport, PIDIN_COMMAND, "pidin failed").stdout)
     if not threads:
         raise QtkError("pidin returned no threads; is this a QNX target?")
     return threads
@@ -135,9 +146,7 @@ def logs(
     transport: Transport, log_filter: LogFilter, *, buffers: Sequence[str] = ()
 ) -> list[LogEntry]:
     """A snapshot of the system log."""
-    result = transport.run(slog2info_command(buffers=buffers))
-    if result.returncode != 0:
-        raise QtkError(f"slog2info failed: {result.stderr.strip() or result.returncode}")
+    result = run_checked(transport, slog2info_command(buffers=buffers), "slog2info failed")
     return [e for e in parse_slog2(result.stdout) if log_filter.accepts(e)]
 
 

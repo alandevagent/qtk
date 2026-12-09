@@ -119,11 +119,12 @@ class SshTransport:
         except subprocess.TimeoutExpired:
             raise QtkError(f"command timed out after {timeout}s on {self.target.name}") from None
         if result.returncode == SSH_CONNECT_FAILED:
-            detail = result.stderr.strip().splitlines()[-1:] or ["see ssh output above"]
-            raise QtkError(
-                f"cannot reach target {self.target.name} ({self.target.host}): {detail[0]}"
-            )
+            raise self._unreachable(result.stderr, "see ssh output above")
         return result
+
+    def _unreachable(self, stderr: str, fallback: str) -> QtkError:
+        detail = stderr.strip().splitlines()[-1:] or [fallback]
+        return QtkError(f"cannot reach target {self.target.name} ({self.target.host}): {detail[0]}")
 
     def interactive(self, command: str | None = None) -> int:
         """Run with the caller's stdin/stdout; ask for a tty only when we have one."""
@@ -159,10 +160,7 @@ class SshTransport:
         # Only reached when the output ended on its own (not when the caller stopped reading).
         detail = (stderr or "").strip().splitlines()[-1:]
         if proc.returncode == SSH_CONNECT_FAILED:
-            raise QtkError(
-                f"cannot reach target {self.target.name} ({self.target.host}): "
-                f"{detail[0] if detail else 'connection failed'}"
-            )
+            raise self._unreachable(stderr or "", "connection failed")
         if proc.returncode != 0 and not stopped_by_us:
             reason = detail[0] if detail else f"exit code {proc.returncode}"
             raise QtkError(f"remote command failed on {self.target.name}: {reason}")
