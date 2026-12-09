@@ -62,6 +62,17 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 `tests/e2e/` (marker `e2e`), run inside WSL with the SDK sourced; they build test programs with qcc.
 7 tests cover target check, run (exit code, args, rerun), crash + core in bugreport, push/pull, ps, live logs.
 
-## Coverage (VERIFY on Day 3)
-- Build with `qcc -Vgcc_ntox86_64 --coverage` (VERIFY flag accepted by qcc), run with `GCOV_PREFIX`/
-  `GCOV_PREFIX_STRIP` set, pull `.gcda` back, report with `gcovr --gcov-executable ntox86_64-gcov`.
+## Coverage (verified 2026-12-09)
+- **qcc rejects `--coverage`** ("unknown option"; `-Wc,--coverage` fails too). Compile with
+  `-fprofile-arcs -ftest-coverage`, link with `-fprofile-arcs` (`-lgcov` also links).
+  libgcov: `$QNX_HOST/usr/lib/gcc/x86_64-pc-nto-qnx8.0.0/12.2.0/libgcov.a`.
+- The binary embeds absolute host `.gcda` paths (`strings` shows them). Without a prefix the target
+  prints `profiling:/mnt:Cannot create directory ... Skip` and writes nothing.
+- QNX's gcov runtime honours `GCOV_PREFIX` + `GCOV_PREFIX_STRIP` (strip = components of the build
+  dir, e.g. 7 for /mnt/d/Projects/QNX/examples/ringbuf/build). Existing .gcda at the prefixed path
+  are merged into: execution counts went 5 → 10 → 15 over three runs.
+- `.gcno` records source paths relative to the compile directory, so run gcov from there:
+  `ntox86_64-gcov -o build ringbuf.c`. gcovr 8.9 with `--gcov-executable ntox86_64-gcov` works.
+- `qtk cov run` / `qtk cov report` do all of this; `examples/ringbuf` (`make COVERAGE=1`) is the demo:
+  `--quick` stays below 90% line coverage, the full test is above it (our own code, fine to publish).
+- After a rebuild, `.gcda` older than its `.gcno` is dropped by `cov run` instead of being merged.

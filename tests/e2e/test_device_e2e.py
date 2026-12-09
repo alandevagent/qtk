@@ -83,6 +83,7 @@ def test_run_same_binary_twice(build: Path) -> None:
     # QNX refuses to overwrite a recently-run binary; qtk removes it first.
     for _ in range(2):
         assert qtk("run", "--keep", str(build / "exit_with"), "0").returncode == 0
+    qtk("shell", "rm -f /tmp/qtk/exit_with")
 
 
 def test_crash_exit_code_and_core_in_bugreport(build: Path, tmp_path: Path) -> None:

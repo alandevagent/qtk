@@ -12,7 +12,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from qtk import __version__, bugreport, device, parsers
+from qtk import __version__, bugreport, coverage, device, parsers
 from qtk.errors import QtkError
 from qtk.target import Target, TargetStore
 from qtk.transport import SshTransport, Transport
@@ -105,20 +105,21 @@ def cmd_pull(args: argparse.Namespace, store: TargetStore, make: TransportFactor
     return 0
 
 
-def cmd_run(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+def _run_options(args: argparse.Namespace) -> device.RunOptions:
+    """RunOptions from the flags shared by `run` and `cov run`."""
     env: dict[str, str] = {}
     for item in args.env or ():
         name, sep, value = item.partition("=")
         if not sep:
             raise QtkError(f"--env expects NAME=VALUE, got {item!r}")
         env[name] = value
-    options = device.RunOptions(
-        args=args.args,
-        env=env,
-        cwd=args.cwd,
-        keep=args.keep,
-        timeout=args.timeout,
+    return device.RunOptions(
+        args=args.args, env=env, cwd=args.cwd, keep=args.keep, timeout=args.timeout
     )
+
+
+def cmd_run(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    options = _run_options(args)
     result = device.run(
         make(store.resolve(args.target)), Path(args.binary), options, stream=not args.json
     )
@@ -290,6 +291,81 @@ def cmd_bugreport(args: argparse.Namespace, store: TargetStore, make: TransportF
     return 0
 
 
+# -- cov ------------------------------------------------------------------------
+
+
+def cmd_cov_run(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    binary = Path(args.binary)
+    build_dir = Path(args.build_dir) if args.build_dir else binary.parent
+    result = coverage.run(
+        make(store.resolve(args.target)),
+        binary,
+        build_dir,
+        _run_options(args),
+        stream=not args.json,
+        reset_first=args.reset,
+    )
+    notes = [f"qtk: coverage: {len(result.updated)} .gcda file(s) updated in {build_dir}"]
+    if result.stale:
+        notes.append(f"qtk: coverage: dropped data from an older build: {', '.join(result.stale)}")
+    if result.missing:
+        notes.append(
+            f"qtk: coverage: no data for {', '.join(result.missing)} "
+            "(did the program crash or call _exit?)"
+        )
+    if result.unmatched:
+        notes.append(f"qtk: coverage: ignored, outside {build_dir}: {', '.join(result.unmatched)}")
+    if args.json:
+        _emit(args, result.to_dict() | {"stdout": result.stdout, "stderr": result.stderr}, "")
+    else:
+        print("\n".join(notes), file=sys.stderr)
+    return result.returncode
+
+
+def cmd_cov_report(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    options = coverage.ReportOptions(
+        build_dir=Path(args.build_dir),
+        root=Path(args.root),
+        html=Path(args.html) if args.html else None,
+        cobertura=Path(args.cobertura) if args.cobertura else None,
+        fail_under=args.fail_under,
+        gcov=args.gcov,
+        exclude=args.exclude or (),
+    )
+    summary = coverage.report(options)
+    passed = options.fail_under is None or summary.line_percent >= options.fail_under
+    data = summary.to_dict() | {"fail_under": options.fail_under, "passed": passed}
+    if options.html is not None:
+        data["html"] = str(options.html / "index.html")
+    if options.cobertura is not None:
+        data["cobertura"] = str(options.cobertura)
+    lines = [summary.text.rstrip()]
+    if options.html is not None:
+        lines.append(f"HTML report: {options.html / 'index.html'}")
+    _emit(args, data, "\n".join(lines))
+    if not passed:
+        print(
+            f"qtk: error: line coverage {summary.line_percent:.1f}% "
+            f"is below --fail-under {options.fail_under:g}%",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+def cmd_cov_reset(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    removed = coverage.reset(Path(args.build_dir))
+    _emit(args, {"removed": [str(p) for p in removed]}, f"removed {len(removed)} .gcda file(s)")
+    return 0
+
+
+def _percent(value: str) -> float:
+    number = float(value)
+    if not 0 <= number <= 100:
+        raise argparse.ArgumentTypeError(f"must be between 0 and 100, got {value}")
+    return number
+
+
 # -- parser ---------------------------------------------------------------------
 
 
@@ -341,14 +417,51 @@ def build_parser() -> argparse.ArgumentParser:
     pull.add_argument("local", nargs="?", default=".")
     pull.set_defaults(func=cmd_pull)
 
-    run = sub.add_parser("run", parents=[common], help="copy a binary to the target and run it")
-    run.add_argument("binary")
-    run.add_argument("args", nargs=argparse.REMAINDER, help="arguments for the binary")
-    run.add_argument("-e", "--env", action="append", help="NAME=VALUE for the program (repeatable)")
-    run.add_argument("--cwd", help="working directory on the target")
-    run.add_argument("--keep", action="store_true", help="leave the binary on the target")
-    run.add_argument("--timeout", type=float, help="seconds before giving up")
+    running = argparse.ArgumentParser(add_help=False)
+    running.add_argument("binary")
+    running.add_argument("args", nargs=argparse.REMAINDER, help="arguments for the binary")
+    running.add_argument(
+        "-e", "--env", action="append", help="NAME=VALUE for the program (repeatable)"
+    )
+    running.add_argument("--cwd", help="working directory on the target")
+    running.add_argument("--keep", action="store_true", help="leave the binary on the target")
+    running.add_argument("--timeout", type=float, help="seconds before giving up")
+
+    run = sub.add_parser(
+        "run",
+        parents=[common, running],
+        help="copy a binary to the target and run it",
+        description="Options go before BINARY; everything after it is passed to the program.",
+    )
     run.set_defaults(func=cmd_run)
+
+    cov = sub.add_parser("cov", help="code coverage of programs run on the target")
+    csub = cov.add_subparsers(dest="cov_command", required=True, metavar="ACTION")
+    crun = csub.add_parser(
+        "run",
+        parents=[common, running],
+        help="run an instrumented binary and collect its .gcda files",
+        description="Options go before BINARY; everything after it is passed to the program.",
+    )
+    crun.add_argument(
+        "--build-dir", help="where the .gcno files are (default: the binary's directory)"
+    )
+    crun.add_argument("--reset", action="store_true", help="discard earlier coverage data first")
+    crun.set_defaults(func=cmd_cov_run)
+    crep = csub.add_parser("report", parents=[common], help="coverage report with gcovr")
+    crep.add_argument("--build-dir", default=".", help="where the .gcno/.gcda files are")
+    crep.add_argument("--root", default=".", help="source root; only files under it are reported")
+    crep.add_argument("--html", metavar="DIR", help="write an HTML report into DIR")
+    crep.add_argument("--cobertura", metavar="FILE", help="write Cobertura XML (for CI)")
+    crep.add_argument(
+        "--fail-under", type=_percent, metavar="PCT", help="exit 1 if line coverage is below PCT"
+    )
+    crep.add_argument("--gcov", help=f"gcov to use (default: {coverage.DEFAULT_GCOV} from the SDK)")
+    crep.add_argument("--exclude", action="append", help="regex of files to leave out (repeatable)")
+    crep.set_defaults(func=cmd_cov_report)
+    creset = csub.add_parser("reset", parents=[common], help="delete collected .gcda files")
+    creset.add_argument("--build-dir", default=".")
+    creset.set_defaults(func=cmd_cov_reset)
 
     ps = sub.add_parser("ps", parents=[common], help="processes and threads (pidin)")
     ps.add_argument("name", nargs="?", help="only processes whose name or path contains this")
