@@ -60,3 +60,17 @@ def test_bad_file_is_a_user_error(tmp_path: Path) -> None:
     path.write_text("[targets.vm]\nport = 22\n", encoding="utf-8")
     with pytest.raises(QtkError, match="needs a host"):
         TargetStore.load(path)
+
+
+@pytest.mark.parametrize(
+    ("host", "user"),
+    [("-oProxyCommand=touch x", "root"), ("vm", "-oProxyCommand=x"), ("a b", "root")],
+)
+def test_rejects_hosts_and_users_ssh_would_read_as_options(host: str, user: str) -> None:
+    with pytest.raises(QtkError, match=r"invalid (host|user)"):
+        Target("vm", host, user=user)
+
+
+@pytest.mark.parametrize("host", ["qnxvm", "192.168.122.242", "fe80::1%eth0", "[::1]", "my-vm.lan"])
+def test_accepts_real_hosts(host: str) -> None:
+    assert Target("vm", host).host == host

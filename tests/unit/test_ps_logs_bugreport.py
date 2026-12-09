@@ -290,3 +290,22 @@ def test_bugreport_records_failed_commands(tmp_path: Path) -> None:
             "stderr": "not found",
         }
     ]
+
+
+def test_bugreport_never_copies_core_names_that_could_escape(tmp_path: Path) -> None:
+    hostile = (
+        "-rw-r--r--  1 0  0 10 2026-12-09 10:00 ..\\..\\evil.core\n"
+        "-rw-r--r--  1 0  0 10 2026-12-09 10:00 C:evil.core\n"
+        "-rw-r--r--  1 0  0 10 2026-12-09 10:00 -oProxyCommand=x\n"
+        "-rw-r--r--  1 0  0 10 2026-12-09 10:00 ok.core\n"
+    )
+
+    def responder(cmd: str) -> RunResult:
+        return RunResult(0, hostile) if cmd.startswith("ls -lnt") else qnx_responder(cmd)
+
+    fake = FakeTransport(responder=responder, on_pull=lambda _r, local: local.write_bytes(b"x"))
+    report = bugreport.collect(fake, tmp_path / "r.zip")
+    assert report.cores == ["ok.core"]
+    assert len(report.skipped_cores) == 3
+    assert all("unusual file name" in s for s in report.skipped_cores)
+    assert [c[1] for c in fake.calls if c[0] == "pull"] == ["/data/var/dumper/ok.core"]

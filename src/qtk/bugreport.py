@@ -32,6 +32,9 @@ COMMANDS: tuple[tuple[str, str], ...] = (
 )
 
 MAX_CORE_BYTES = 64 * 1024 * 1024
+# Core file names come from the target. Only plain names are copied: they become a path on the
+# host and an entry in the zip, so "..", "\\", ":" or a leading "-" must never get through.
+_SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+ -]*$")
 
 Progress = Callable[[str], None]
 
@@ -134,6 +137,9 @@ def collect(
         core_dir = Path(tmp)
         if include_cores and report.dump_dir:
             for name, size in list_cores(transport, report.dump_dir):
+                if not _SAFE_NAME_RE.match(name):
+                    report.skipped_cores.append(f"{name!r} (unusual file name, not copied)")
+                    continue
                 if size > max_core_bytes:
                     report.skipped_cores.append(f"{name} ({size} bytes, over limit)")
                     continue

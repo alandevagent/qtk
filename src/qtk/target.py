@@ -13,6 +13,10 @@ from typing import Any
 from qtk.errors import QtkError
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+# Host names, IP addresses (IPv6 too) and SSH aliases; no leading "-", which ssh and scp would
+# read as an option (e.g. a shared config with host "-oProxyCommand=...").
+_HOST_RE = re.compile(r"^[A-Za-z0-9_.:%\[\]][A-Za-z0-9_.:%\[\]-]*$")
+_USER_RE = re.compile(r"^[A-Za-z0-9_.][A-Za-z0-9_.-]*$")
 
 
 @dataclass(frozen=True)
@@ -25,6 +29,12 @@ class Target:
     port: int = 22
     key: str | None = None
     ssh_options: tuple[str, ...] = field(default_factory=tuple)
+
+    def __post_init__(self) -> None:
+        if not _HOST_RE.match(self.host):
+            raise QtkError(f"target {self.name!r}: invalid host {self.host!r}")
+        if not _USER_RE.match(self.user):
+            raise QtkError(f"target {self.name!r}: invalid user {self.user!r}")
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
