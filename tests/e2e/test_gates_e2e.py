@@ -34,6 +34,9 @@ def bins(tmp_path_factory: pytest.TempPathFactory) -> Path:
         [*QCC_ARGS, "-O0", "-g", "-o", str(out / "crashy"), str(buggy / "crashy.c")], check=True
     )
     subprocess.run([*QCC_ARGS, "-g", "-o", str(out / "hang"), str(C_DIR / "hang.c")], check=True)
+    subprocess.run(
+        [*QCC_ARGS, "-O0", "-g", "-o", str(out / "leaky"), str(buggy / "leaky.c")], check=True
+    )
     qpp = ["q++", "-Vgcc_ntox86_64", "-std=gnu++17", "-g"]
     if (GTEST / "qnx-gcc_ntox86_64" / "libgtest_main.a").exists():
         subprocess.run(
@@ -106,3 +109,12 @@ def test_bugreport_and_backtrace_symbolise_a_core(bins: Path, tmp_path: Path) ->
     bt = qtk("backtrace", str(core), str(bins / "crashy"))
     assert bt.returncode == 0, bt.stderr
     assert "#2" in bt.stdout and "main" in bt.stdout
+
+
+def test_memcheck_finds_the_leak_with_its_stack(bins: Path) -> None:
+    result = qtk("memcheck", "--json", "--fail-on-leak", str(bins / "leaky"))
+    assert result.returncode == 1, result.stderr
+    data = json.loads(result.stdout)
+    assert (data["leaks"], data["leaked_bytes"]) == (1, 32)
+    top = data["sites"][0]["stack"][0]
+    assert top["function"] == "make_label" and top["location"].endswith("leaky.c:9")

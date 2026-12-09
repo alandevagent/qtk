@@ -12,7 +12,17 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from qtk import __version__, bugreport, cores, coverage, device, junit, parsers, testing
+from qtk import (
+    __version__,
+    bugreport,
+    cores,
+    coverage,
+    device,
+    junit,
+    memcheck,
+    parsers,
+    testing,
+)
 from qtk.errors import QtkError
 from qtk.target import Target, TargetStore
 from qtk.transport import SshTransport, Transport
@@ -131,7 +141,7 @@ def cmd_run(args: argparse.Namespace, store: TargetStore, make: TransportFactory
 # -- test -----------------------------------------------------------------------
 
 # Commands whose program arguments come after `--` (they take several binaries).
-_DASHDASH_COMMANDS = frozenset({"test"})
+_DASHDASH_COMMANDS = frozenset({"test", "memcheck"})
 
 
 def _env(items: Sequence[str] | None) -> dict[str, str]:
@@ -208,6 +218,36 @@ def _print_test_results(results: Sequence[testing.BinaryResult]) -> None:
                 print(f"      {line}")
         for note in result.notes:
             print(f"  note: {note}")
+
+
+# -- memcheck -------------------------------------------------------------------
+
+
+def cmd_memcheck(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    target = store.resolve(args.target)
+    options = memcheck.MemcheckOptions(
+        args=args.program_args, env=_env(args.env), timeout=args.timeout, depth=args.depth
+    )
+    result = memcheck.run(make(target), Path(args.binary), options, addr2line=args.addr2line)
+    case = result.junit_case(fail_on_leak=args.fail_on_leak)
+    if args.junit:
+        junit.write(Path(args.junit), [case], name=f"qtk memcheck on {target.name}")
+    if args.json:
+        _print_json(result.to_dict() | {"passed": case.status == "passed"})
+    else:
+        sys.stdout.write(result.stdout)
+        sys.stderr.write(result.stderr)
+        print(f"\n== librcheck: {result.binary} exited with {result.returncode}")
+        for site in result.sites:
+            print(memcheck.describe(site))
+        for note in result.notes:
+            print(f"note: {note}")
+        print(
+            f"{_plural(result.leak_count, 'leak')}, {result.leaked_bytes} bytes"
+            if result.sites
+            else "no leaks"
+        )
+    return 0 if case.status == "passed" else 1
 
 
 # -- ps -------------------------------------------------------------------------
@@ -572,6 +612,23 @@ def build_parser() -> argparse.ArgumentParser:
     test.add_argument("--no-backtrace", action="store_true", help="don't fetch cores of crashes")
     test.add_argument("--gdb", help="gdb for backtraces (default: the SDK's, e.g. ntox86_64-gdb)")
     test.set_defaults(func=cmd_test, program_args=[])
+
+    mem = sub.add_parser(
+        "memcheck",
+        parents=[common],
+        help="run a program under librcheck and report memory leaks with their stacks",
+        description="Arguments after `--` are passed to the program.",
+    )
+    mem.add_argument("binary")
+    mem.add_argument(
+        "--fail-on-leak", action="store_true", help="exit 1 when anything leaked (CI gate)"
+    )
+    mem.add_argument("--junit", metavar="FILE", help="write the result as JUnit XML")
+    mem.add_argument("--depth", type=int, default=8, help="stack frames kept per allocation")
+    mem.add_argument("--timeout", type=float, default=300.0, help="seconds, enforced on the target")
+    mem.add_argument("-e", "--env", action="append", help="NAME=VALUE for the program (repeatable)")
+    mem.add_argument("--addr2line", help="addr2line to use (default: the SDK's)")
+    mem.set_defaults(func=cmd_memcheck, program_args=[])
 
     cov = sub.add_parser("cov", help="code coverage of programs run on the target")
     csub = cov.add_subparsers(dest="cov_command", required=True, metavar="ACTION")

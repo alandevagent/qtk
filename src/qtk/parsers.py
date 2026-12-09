@@ -234,3 +234,62 @@ def severity_level(name: str) -> int:
     if matches:
         raise ValueError(f"severity {name!r} is ambiguous; use one of {choices}")
     raise ValueError(f"unknown severity {name!r}; use one of {choices}")
+
+
+# -- librcheck ---------------------------------------------------------------------------
+# librcheck (LD_PRELOAD=librcheck.so, MALLOC_FILE=...) writes an undocumented event stream, one
+# `EV={...}` per line followed by a line `E`. We need two kinds: where each binary's code was
+# loaded (to turn addresses into offsets) and the leaks found at exit.
+# Real output: tests/fixtures/rcheck_leaky_traced.txt
+
+_RCHECK_LIB_RE = re.compile(
+    r"^EV=\{\d+,[^}]*?,LIB,\d+,type=load,lib=\{file=\"(?P<file>[^\"]*)\","
+    r"text=(?P<text>0x[0-9a-f]+),sz=(?P<sz>\d+)\}\}$"
+)
+_RCHECK_LEAK_RE = re.compile(
+    r"^EV=\{\d+,[^}]*?,LEAK,\d+,dh=\{uptr=(?P<ptr>0x[0-9a-f]+),fn=(?P<fn>\w+),"
+    r"sz=\d+,usz=(?P<usz>\d+)(?:,flag=\{[^}]*\})?(?:,bt=\{(?P<bt>[0-9a-fx,]*)\})?\}\}$"
+)
+
+
+@dataclass(frozen=True)
+class LoadedObject:
+    file: str
+    base: int
+    size: int
+
+
+@dataclass(frozen=True)
+class RcheckLeak:
+    address: int
+    function: str  # the allocator: malloc, calloc, realloc, ...
+    size: int  # bytes the program asked for
+    stack: tuple[int, ...]  # return addresses, innermost first (empty without tracing)
+
+
+@dataclass
+class RcheckReport:
+    objects: list[LoadedObject] = field(default_factory=list)
+    leaks: list[RcheckLeak] = field(default_factory=list)
+
+
+def parse_rcheck(lines: Iterable[str]) -> RcheckReport:
+    report = RcheckReport()
+    for raw in lines:
+        line = raw.strip()
+        if not line.startswith("EV={"):
+            continue
+        if ",LIB," in line:
+            lib = _RCHECK_LIB_RE.match(line)
+            if lib:
+                report.objects.append(
+                    LoadedObject(lib["file"], int(lib["text"], 16), int(lib["sz"]))
+                )
+        elif ",LEAK," in line:
+            leak = _RCHECK_LEAK_RE.match(line)
+            if leak:
+                stack = tuple(int(a, 16) for a in (leak["bt"] or "").split(",") if a)
+                report.leaks.append(
+                    RcheckLeak(int(leak["ptr"], 16), leak["fn"], int(leak["usz"]), stack)
+                )
+    return report
