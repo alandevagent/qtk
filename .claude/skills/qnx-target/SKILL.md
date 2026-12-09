@@ -3,53 +3,45 @@ name: qnx-target
 description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK for this project. Read before running anything on QNX, building with qcc, or using the SDK's gcov.
 ---
 
-# QNX target facts for this project
+# QNX target facts for this project (verified 2026-12-09 unless marked VERIFY)
 
-Facts marked **VERIFY** are expected from QNX docs but not yet confirmed on this machine.
-Replace them with what you actually observe, and add new facts as you learn them.
+## Running commands from Windows
+- Everything QNX lives in WSL distro `Ubuntu-24.04` (default user root). Repo there: `/mnt/d/Projects/QNX`.
+- Pipe a script into WSL to avoid quoting problems (Git Bash):
+  `MSYS_NO_PATHCONV=1 wsl.exe -d Ubuntu-24.04 -u root -- bash -s < script.sh`
+- Python env for qtk inside WSL is separate from Windows' `.venv`:
+  `export UV_PROJECT_ENVIRONMENT=/root/.venvs/qtk UV_LINK_MODE=copy; ~/.local/bin/uv sync -q`
+  then `/root/.venvs/qtk/bin/qtk`. qtk config in WSL: `/root/.config/qtk/targets.toml`, target `vm` → host `qnxvm`.
 
-## Host layout
-- SDK and VM live in WSL distro `Ubuntu-24.04`. Repo path there: `/mnt/d/Projects/QNX`.
-- SDK environment: `source ~/qnx800/qnxsdp-env.sh` (**VERIFY** install path).
-- Run SDK commands from Windows as:
-  `wsl -d Ubuntu-24.04 -- bash -lc "source ~/qnx800/qnxsdp-env.sh && <command>"`
-
-## Machine facts (observed 2026-12-09)
-- WSL 3.0.5, WSLg present, `Ubuntu-24.04` installed, default user **root** (set in `/etc/wsl.conf`,
-  systemd enabled). `/dev/kvm` exists; 24 cores, 15 GB RAM.
-- SSH key for the target: `/root/.ssh/id_ed25519` inside WSL.
-- apt mirror switched to `tr.archive.ubuntu.com` (default mirror was ~0.17 MB/s here, tr ~4.8 MB/s).
-- Installed: QEMU 8.2.2, libvirt (network `default` autostarts, bridge `virbr0` 192.168.122.1/24 with
-  DHCP), `/etc/qemu/bridge.conf` = `allow virbr0`, setuid `qemu-bridge-helper`, uv 0.13.13, GTK/WebKit
-  libs for the QNX Software Center GUI (runs through WSLg).
-- If `virsh net-start default` says "already in use by interface virbr0": `ip link delete virbr0`
-  then start it again.
-- From Windows, pipe scripts into WSL to avoid quoting problems:
-  `wsl.exe -d Ubuntu-24.04 -u root -- bash -s < script.sh` (Git Bash: prefix `MSYS_NO_PATHCONV=1`).
-
-## Quick Start Target Image (from QNX docs, 2026-09-24)
-- QSC package `com.qnx.qnx800.quickstart.qemu` → `~/qnx800/images/qemu`; run `unpack_qemu_image.sh`
-  there → `~/qnx800/images/qemu/qemu`. Then `source ~/qnx800/qnxsdp-env.sh`, cd into it, `mkqnximage --run`.
-- Defaults: 8 CPUs, 4 GB RAM, 720p window. Networking uses bridge `virbr0` (needs
-  `libvirt-daemon-system bridge-utils`, `/etc/qemu/bridge.conf` with `allow virbr0`).
-- IP: `mkqnximage --getip` from another terminal in the same folder. Stop: `mkqnximage --stop`.
-- Ubuntu 24.04 packages per docs: `qemu-system qemu-utils qemu-user qemu-user-binfmt qemu-block-extra
-  libvirt-daemon-system libvirt-clients libguestfs-tools bridge-utils`. QEMU 8 (Ubuntu's) is fine
-  without Vulkan.
+## SDK (QNX SDP 8.0 at /root/qnx800)
+- `source /root/qnx800/qnxsdp-env.sh` → `QNX_HOST=/root/qnx800/host/linux/x86_64`, `QNX_TARGET=/root/qnx800/target/qnx`.
+- Compiler: `qcc -Vgcc_ntox86_64` (GCC 12.2). Unistd needs `#include <unistd.h>` for getpid.
+- gcov for x86_64 targets: `ntox86_64-gcov` (also `x86_64-pc-nto-qnx8.0.0-gcov`), in `$QNX_HOST/usr/bin`.
+- Licence: a QNX SDP 8.0 licence is activated on this host. Never commit licence files.
+- QNX Software Center: `/root/qnx/qnxsoftwarecenter/` (GUI `qnxsoftwarecenter`, CLI `qnxsoftwarecenter_clt`).
+  The quick-start QEMU package (`com.qnx.qnx800.quickstart.qemu`) was not listed by the CLI; we don't need it.
 
 ## The VM
-- Created with `mkqnximage --type=qemu --arch=x86_64 --ssh-ident=$HOME/.ssh/id_ed25519.pub`
-  in `~/qnx_vm` (**VERIFY** flags with `mkqnximage --help`).
-- Start: `cd ~/qnx_vm && mkqnximage --run` (**VERIFY**). Get IP: `mkqnximage --getip` (**VERIFY**).
-- Run it in the background and tail its log with Monitor rather than blocking a turn.
-- SSH: user `root` (**VERIFY**), host = IP above, key `~/.ssh/id_ed25519`.
+- Manage with **`scripts/qnxvm.sh start|stop|status|ip|rebuild`** (run inside WSL). It builds the image the
+  first time with `mkqnximage --type=qemu --arch=x86_64 --ssh-ident=~/.ssh/id_ed25519.pub --hostname=qnxvm
+  --data-size=512` in `/root/qnx_vm`, runs QEMU as systemd unit `qnxvm` (a plain background process dies
+  when the WSL session ends), waits for "Startup complete", and writes SSH alias `qnxvm` into `~/.ssh/config`.
+- VM: 2 CPUs, 1 GB RAM, KVM, network via libvirt bridge `virbr0` (192.168.122.0/24, DHCP); IP seen: 192.168.122.242.
+- Serial console log: `/root/qnx_vm/output/qemu.out`; service log: `journalctl -u qnxvm`.
+- `mkqnximage --getip` needs `arp` (package net-tools, installed).
+- If `virsh net-start default` says "already in use by interface virbr0": `ip link delete virbr0`, start again.
 
-## On-target tools
-- Process list: `pidin` (**VERIFY** output columns; capture to `tests/fixtures/`).
-- Logs: `slog2info`, follow with `slog2info -w` (**VERIFY**).
-- Core files: `/var/dumps` (**VERIFY**; depends on `dumper` running).
+## On the target (QNX 8.0.0, uname: `QNX qnxvm 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64`)
+- SSH user root, shell `/bin/sh`. `scp` works (both directions verified through qtk).
+- `pidin` and `slog2info` live in `/proc/boot/`. Real output captured in `tests/fixtures/`
+  (`pidin.txt`, `slog2info.txt`, help texts). `/usr/lib` does not exist.
+- Writable: `/tmp`, `/data`. `/var/dumps` does NOT exist.
+- Core dumps: `dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores` → cores in **`/data/var/dumper`**.
 
-## Coverage
-- Compile/link with `qcc -Vgcc_ntox86_64 --coverage` (**VERIFY**).
-- SDK gcov binary: `ntox86_64-gcov` (**VERIFY** with `ls $QNX_HOST/usr/bin/*gcov*`).
-- On the target, redirect `.gcda` output with `GCOV_PREFIX` and `GCOV_PREFIX_STRIP`.
+## Gotchas found on real runs
+- ssh must not read the caller's stdin for non-interactive commands (fixed in transport: `stdin=DEVNULL`).
+- Request a tty for `qtk shell` only when stdin is a terminal.
+
+## Coverage (VERIFY on Day 3)
+- Build with `qcc -Vgcc_ntox86_64 --coverage` (VERIFY flag accepted by qcc), run with `GCOV_PREFIX`/
+  `GCOV_PREFIX_STRIP` set, pull `.gcda` back, report with `gcovr --gcov-executable ntox86_64-gcov`.

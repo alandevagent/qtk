@@ -8,6 +8,7 @@ from __future__ import annotations
 import shlex
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -87,14 +88,19 @@ class SshTransport:
     # -- operations ---------------------------------------------------------------
 
     def run(self, command: str, *, stream: bool = False, timeout: float | None = None) -> RunResult:
+        # stdin is always closed: otherwise ssh swallows the caller's stdin (e.g. the rest of a
+        # shell script or a `while read` loop that invokes qtk). Found on a real QNX run.
         args = self.ssh_args(command)
         try:
             if stream:
-                streamed = subprocess.run(args, timeout=timeout, check=False)
+                streamed = subprocess.run(
+                    args, stdin=subprocess.DEVNULL, timeout=timeout, check=False
+                )
                 result = RunResult(streamed.returncode)
             else:
                 proc = subprocess.run(
                     args,
+                    stdin=subprocess.DEVNULL,
                     capture_output=True,
                     text=True,
                     encoding="utf-8",
@@ -115,8 +121,10 @@ class SshTransport:
         return result
 
     def interactive(self, command: str | None = None) -> int:
+        """Run with the caller's stdin/stdout; ask for a tty only when we have one."""
         _require("ssh")
-        return subprocess.run(self.ssh_args(command, tty=True), check=False).returncode
+        tty = sys.stdin.isatty()
+        return subprocess.run(self.ssh_args(command, tty=tty), check=False).returncode
 
     def push(self, local: Path, remote: str) -> None:
         if not local.exists():
@@ -130,6 +138,7 @@ class SshTransport:
         _require("scp")
         proc = subprocess.run(
             self.scp_args(sources, dest, recursive=recursive),
+            stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
             encoding="utf-8",

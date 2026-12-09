@@ -1,3 +1,9 @@
+import subprocess
+from typing import Any
+
+import pytest
+
+from qtk.errors import QtkError
 from qtk.target import Target
 from qtk.transport import SshTransport, quote
 
@@ -32,6 +38,30 @@ def test_scp_uses_capital_p_for_port_and_recursion_flag() -> None:
     assert args[:3] == ["scp", "-P", "2222"]
     assert "-r" in args
     assert args[-2:] == ["a.bin", "root@10.0.0.2:/tmp/a.bin"]
+
+
+@pytest.mark.parametrize("stream", [True, False])
+def test_run_never_reads_callers_stdin(monkeypatch: pytest.MonkeyPatch, stream: bool) -> None:
+    seen: dict[str, Any] = {}
+
+    def fake_run(args: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        seen.update(kwargs)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    make().run("true", stream=stream)
+    assert seen["stdin"] is subprocess.DEVNULL
+
+
+def test_unreachable_target_is_a_user_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fake_run(args: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(
+            args, 255, "", "ssh: connect to host: No route to host\n"
+        )
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    with pytest.raises(QtkError, match="No route to host"):
+        make().run("true")
 
 
 def test_quote_protects_spaces_and_shell_characters() -> None:
