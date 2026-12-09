@@ -21,7 +21,10 @@ in QEMU first, and the facts it relies on are recorded in `.claude/skills/qnx-ta
 - `qtk forward` / `qtk reverse`: ssh -L / -R tunnels in the foreground.
 - `scripts/ci-gate.sh` (tests, coverage, leaks, sanitizers in one gate) and the
   `.github/workflows/qnx-gate.yml` workflow for a self-hosted runner.
-- `scripts/fetch-test-frameworks.sh`: pinned GoogleTest and Catch2, GoogleTest built with q++.
+- `scripts/fetch-test-frameworks.sh`: pinned GoogleTest, Catch2 and CppUTest; GoogleTest built
+  with q++, CppUTest with cmake and qcc.
+- CppUTest: tests that ran but are missing from CppUTest's JUnit files (a group that runs in
+  two parts) are found with `-ln` and reported, so the counts match CppUTest's own.
 - `examples/buggy` (a crash, a leak, memory errors); `examples/ringbuf` gains GoogleTest
   (`make GTEST=1`) and sanitizer (`make SAN=1`) builds.
 - README: how to use `qtk run` as a cargo runner for Rust (not verified with a Rust toolchain).

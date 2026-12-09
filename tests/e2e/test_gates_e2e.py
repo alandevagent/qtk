@@ -1,6 +1,7 @@
 """End-to-end on a real QNX 8.0 target: test, backtrace, bugreport --binary, memcheck, forward.
 
-GoogleTest/Catch2 cases need scripts/fetch-test-frameworks.sh to have run (they skip if not).
+GoogleTest/Catch2/CppUTest cases need scripts/fetch-test-frameworks.sh to have run (they skip
+if not).
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ pytestmark = pytest.mark.e2e
 CACHE = Path(os.environ.get("QTK_CACHE", Path.home() / ".cache" / "qtk"))
 GTEST = CACHE / "googletest"
 CATCH2 = CACHE / "catch2" / "single_include"
+CPPUTEST = CACHE / "cpputest" / "qnx-gcc_ntox86_64"
 
 
 @pytest.fixture(scope="module")
@@ -68,12 +70,26 @@ def bins(tmp_path_factory: pytest.TempPathFactory) -> Path:
             ],
             check=True,
         )
+    if (CPPUTEST / "lib" / "libCppUTest.a").exists():
+        subprocess.run(
+            [
+                *qpp,
+                f"-I{CPPUTEST}/include",
+                "-o",
+                str(out / "cpputest_mixed"),
+                str(C_DIR / "cpputest_mixed.cpp"),
+                f"-L{CPPUTEST}/lib",
+                "-lCppUTest",
+            ],
+            check=True,
+        )
     return out
 
 
 def test_test_reports_crash_hang_and_frameworks(bins: Path, tmp_path: Path) -> None:
     programs = [bins / "crashy", bins / "hang"]
-    programs += [bins / n for n in ("gtest_mixed", "catch2_mixed") if (bins / n).exists()]
+    frameworks = ("gtest_mixed", "catch2_mixed", "cpputest_mixed")
+    programs += [bins / n for n in frameworks if (bins / n).exists()]
     junit = tmp_path / "junit.xml"
     started = time.monotonic()
     result = qtk("test", "--json", "--timeout", "3", "--junit", str(junit), *map(str, programs))
@@ -93,6 +109,11 @@ def test_test_reports_crash_hang_and_frameworks(bins: Path, tmp_path: Path) -> N
         assert statuses == ["passed", "failed", "skipped"]
     if "catch2_mixed" in by_name:
         assert [c["status"] for c in by_name["catch2_mixed"]["cases"]] == ["passed", "failed"]
+    if "cpputest_mixed" in by_name:
+        cpputest = by_name["cpputest_mixed"]
+        assert cpputest["framework"] == "cpputest"  # auto-detected
+        assert sorted(c["status"] for c in cpputest["cases"]) == ["failed", "passed", "skipped"]
+        assert cpputest["notes"] == []  # every listed (-ln) test is in the JUnit files
     assert junit.read_text(encoding="utf-8").startswith("<?xml")
     leftovers = qtk("shell", "ls /tmp/qtk").stdout.split()
     assert not [d for d in leftovers if d.startswith("r-")]  # staging folders removed

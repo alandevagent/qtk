@@ -73,7 +73,8 @@ def _case(element: ET.Element, suite_name: str) -> Case:
         child = element.find(tag)
         if child is not None:
             status = kind  # type: ignore[assignment]  # kind is one of the Status literals
-            message = child.get("message", "")
+            # CppUTest writes line breaks in a message as the text "{newline}".
+            message = child.get("message", "").replace("{newline}", "\n")
             detail = (child.text or "").strip()
             break
     # GoogleTest marks skipped tests with result="skipped" (and status="notrun" for disabled).

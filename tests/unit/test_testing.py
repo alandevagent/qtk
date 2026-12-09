@@ -1,6 +1,7 @@
 """qtk test: frameworks, crashes, hangs and the merged JUnit report, against a fake target.
 
-The framework reports are real: written by GoogleTest and Catch2 programs on the QNX 8.0 VM.
+The framework reports are real: written by GoogleTest, Catch2 and CppUTest programs on the
+QNX 8.0 VM.
 """
 
 from __future__ import annotations
@@ -69,7 +70,7 @@ def fake_backtrace(core: Path, binary: Path) -> str:
 def test_detect_frameworks(tmp_path: Path) -> None:
     assert testing.detect(program(tmp_path, "g", b"--gtest_output=xml")) == "gtest"
     assert testing.detect(program(tmp_path, "c", b"--reporter\x00junit")) == "catch2"
-    assert testing.detect(program(tmp_path, "u", b"CppUTest\x00-ojunit")) == "cpputest"
+    assert testing.detect(program(tmp_path, "u", b"CppUTest\x00junit")) == "cpputest"
     assert testing.detect(program(tmp_path, "p")) == "plain"
 
 
@@ -190,3 +191,64 @@ def test_crash_without_dumper_dir_says_why(tmp_path: Path) -> None:
     fake.responder = lambda c: RunResult(0, "") if c == "pidin arg" else responder(c)
     [result] = testing.run_tests(fake, [program(tmp_path, "crashy")], testing.TestOptions())
     assert result.notes == ["no backtrace: dumper is not running with a -d directory"]
+
+
+def cpputest_target(exit_code: int, listing: str) -> FakeTransport:
+    """A target running tests/e2e/c/cpputest_mixed.cpp: one report per group, -ln listing."""
+
+    def responder(cmd: str) -> RunResult:
+        if cmd == "pidin arg":
+            return RunResult(0, DUMPER)
+        if cmd.endswith(" -ln"):
+            return RunResult(0, listing)
+        if "-ojunit" in cmd:
+            return RunResult(exit_code)
+        if cmd.startswith("ls "):
+            return RunResult(0, "cpputest_Math.xml\ncpputest_mixed\n")
+        return RunResult(0)
+
+    def on_pull(remote: str, local: Path) -> None:
+        assert remote.endswith("/cpputest_Math.xml")
+        shutil.copy(FIXTURES / "cpputest_Math.xml", local)
+
+    return FakeTransport(responder=responder, on_pull=on_pull)
+
+
+def test_cpputest_report_is_read(tmp_path: Path) -> None:
+    listing = "Math.NotReadyYet Math.CatchesAWrongExpectation Math.AddsSmallNumbers"
+    fake = cpputest_target(1, listing)
+    options = testing.TestOptions(framework="cpputest")
+    [result] = testing.run_tests(fake, [program(tmp_path, "cpputest_mixed")], options)
+    statuses = {c.name: c.status for c in result.cases}
+    assert statuses == {
+        "NotReadyYet": "skipped",
+        "CatchesAWrongExpectation": "failed",
+        "AddsSmallNumbers": "passed",
+    }
+    failure = next(c for c in result.cases if c.status == "failed")
+    assert failure.message.splitlines() == [
+        "tests/e2e/c/cpputest_mixed.cpp:12: LONGS_EQUAL(6, add(2, 3)) failed",
+        " expected <6 (0x6)>",  # XML turns the tab inside an attribute into a space
+        " but was  <5 (0x5)>",
+    ]
+    assert result.notes == []
+
+
+def test_cpputest_tests_missing_from_junit_are_reported(tmp_path: Path) -> None:
+    # A group that runs in two parts keeps only its last part in CppUTest's JUnit file.
+    listing = "Math.Early Math.AddsSmallNumbers Math.NotReadyYet Math.CatchesAWrongExpectation"
+    passed = cpputest_target(0, listing)
+    options = testing.TestOptions(framework="cpputest", args=["-g", "Math"])
+    [result] = testing.run_tests(passed, [program(tmp_path, "cpputest_mixed")], options)
+    assert result.notes == [
+        "1 test ran but CppUTest's JUnit files do not list them "
+        "(a test group that runs in two parts keeps only its last part)"
+    ]
+    assert ("Math", "Early", "passed") in [(c.suite, c.name, c.status) for c in result.cases]
+    listing_cmd = next(c[1] for c in passed.calls if c[1].endswith(" -ln"))
+    assert "/cpputest_mixed -g Math -ln" in listing_cmd
+
+    failed = cpputest_target(1, listing)
+    [result] = testing.run_tests(failed, [program(tmp_path, "cpputest_mixed")], options)
+    assert "Early" not in [c.name for c in result.cases]  # its result is unknown
+    assert len(result.notes) == 1

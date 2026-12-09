@@ -31,6 +31,7 @@ fetch() { # name tag commit url: clone the tag, check it is the commit we review
 
 fetch googletest v1.15.2 b514bdc898e2951020cbdca1304b75f5950d1f59 https://github.com/google/googletest.git
 fetch catch2 v2.13.10 182c910b4b63ff587a3440e08f84f70497e49a81 https://github.com/catchorg/Catch2.git
+fetch cpputest v4.0 67d2dfd41e13f09ff218aa08e2d35f1c32f032a1 https://github.com/cpputest/cpputest.git
 
 # GoogleTest: two translation units, no cmake needed.
 out="$CACHE/googletest/qnx-$VARIANT"
@@ -43,5 +44,18 @@ if [ ! -f "$out/libgtest_main.a" ]; then
   done
   "$AR" rcs "$out/libgtest.a" "$out/gtest-all.o"
   "$AR" rcs "$out/libgtest_main.a" "$out/gtest_main.o"
+fi
+# CppUTest: its build sets platform defines, so it goes through cmake with QNX's compilers.
+# Install prefix: $CACHE/cpputest/qnx-$VARIANT/{include,lib}.
+cpu="${VARIANT#gcc_nto}"
+cu="$CACHE/cpputest/qnx-$VARIANT"
+if [ ! -f "$cu/lib/libCppUTest.a" ]; then
+  if command -v cmake >/dev/null; then
+    cmake -S "$CACHE/cpputest" -B "$cu/build" -DCMAKE_SYSTEM_NAME=QNX       -DCMAKE_SYSTEM_PROCESSOR="$cpu" -DCMAKE_BUILD_TYPE=RelWithDebInfo       -DCMAKE_C_COMPILER=qcc -DCMAKE_C_COMPILER_TARGET="$VARIANT"       -DCMAKE_CXX_COMPILER=q++ -DCMAKE_CXX_COMPILER_TARGET="${VARIANT}_cxx"       -DTESTS=OFF -DCMAKE_INSTALL_PREFIX="$cu" -DCMAKE_INSTALL_LIBDIR=lib >/dev/null
+    cmake --build "$cu/build" -j "$(nproc)" >/dev/null
+    cmake --install "$cu/build" >/dev/null
+  else
+    echo "cmake not found; skipping CppUTest (GoogleTest and Catch2 are ready)" >&2
+  fi
 fi
 echo "$CACHE"

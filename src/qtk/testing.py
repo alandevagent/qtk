@@ -168,6 +168,8 @@ def _run_one(
             result.cases = _pull_reports(
                 transport, framework, remote_dir, Path(tmp), binary, result
             )
+        if framework == "cpputest" and not result.signal and not result.timed_out:
+            _check_cpputest_listing(transport, remote_dir, binary, options, result)
         if result.signal and not dump_dir and options.backtrace:
             result.notes.append("no backtrace: dumper is not running with a -d directory")
         if result.signal and dump_dir:
@@ -208,6 +210,51 @@ def _pull_reports(
         except QtkError as exc:
             result.notes.append(f"{name}: {exc}")
     return cases
+
+
+def _check_cpputest_listing(
+    transport: Transport,
+    remote_dir: str,
+    binary: Path,
+    options: TestOptions,
+    result: BinaryResult,
+) -> None:
+    """Report tests that ran but are missing from CppUTest's JUnit files.
+
+    CppUTest (4.0) writes one file per test group and reopens it for writing each time the
+    group starts, so a group that runs in two parts keeps only its last part. `-ln` lists
+    every selected test as GROUP.NAME; anything not in the JUnit cases is reported, and added
+    as passed when the whole run passed.
+    """
+    listing = device.build_run_command(
+        posixpath.join(remote_dir, binary.name),
+        device.RunOptions(
+            args=[*options.args, "-ln"], env=options.env, keep=True, target_timeout=60
+        ),
+    )
+    run = transport.run(listing, timeout=120)
+    if run.returncode != 0:
+        result.notes.append("could not list the CppUTest tests (-ln) to check the JUnit files")
+        return
+    seen = {(c.suite, c.name) for c in result.cases}
+    missing = [
+        name for name in run.stdout.split() if "." in name and tuple(name.split(".", 1)) not in seen
+    ]
+    if not missing:
+        return
+    result.notes.append(
+        f"{_count(len(missing), 'test')} ran but CppUTest's JUnit files do not list "
+        "them (a test group that runs in two parts keeps only its last part)"
+    )
+    if result.returncode != 0:
+        return  # their results are unknown; a failure with no failed case is reported anyway
+    for name in missing:  # the whole run passed, so these did too (or were ignored)
+        suite, case = name.split(".", 1)
+        result.cases.append(junit.Case(suite, case, "passed", 0.0))
+
+
+def _count(n: int, word: str) -> str:
+    return f"{n} {word}{'' if n == 1 else 's'}"
 
 
 def _attach_backtrace(

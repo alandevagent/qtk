@@ -120,6 +120,18 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   (there is no `ntox86_64-ar`).
 - Catch2 v2.13.10 single header works with q++ as is. `-r junit -o FILE` writes JUnit XML.
 - Real reports: `tests/fixtures/gtest_mixed.xml`, `tests/fixtures/catch2_mixed.xml`.
+- CppUTest v4.0 builds unchanged with cmake (`apt install cmake` in WSL):
+  `-DCMAKE_SYSTEM_NAME=QNX -DCMAKE_C_COMPILER=qcc -DCMAKE_C_COMPILER_TARGET=gcc_ntox86_64
+  -DCMAKE_CXX_COMPILER=q++ -DCMAKE_CXX_COMPILER_TARGET=gcc_ntox86_64_cxx`. CMake's QNX module turns
+  the targets into `-V`; it also passes `-lang-c++`, which qcc warns is deprecated (harmless).
+  In a toolchain file, `CMAKE_SYSTEM_PROCESSOR` must be added to
+  `CMAKE_TRY_COMPILE_PLATFORM_VARIABLES`, or try_compile runs `qcc -Vgcc_nto` and fails.
+- CppUTest's own suites pass on the VM: CppUTestTests 850 tests (52 ignored), CppUTestExtTests
+  518 (2 ignored); the same counts and the same ignored tests as a native Linux build.
+- CppUTest `-ojunit` prints nothing on the console and writes `cpputest_<Group>.xml` per group in
+  the cwd; a group that runs in two parts keeps only its last part (upstream, also on Linux).
+  `-ln` lists every selected test as `Group.Name` (respects `-g`). Messages encode line breaks
+  as `{newline}`. Real report: `tests/fixtures/cpputest_Math.xml`.
 
 ### Port forwarding (verified Dec 9)
 - The VM's sshd (`/system/bin/sshd -f /system/etc/ssh/sshd_config`) sets nothing about forwarding, so

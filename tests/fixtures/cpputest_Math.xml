@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuite errors="0" failures="1" hostname="localhost" name="Math" tests="3" time="0.001" timestamp="2026-12-09T14:38:31">
+<properties>
+</properties>
+<testcase classname="Math" name="NotReadyYet" assertions="0" time="0.000" file="tests/e2e/c/cpputest_mixed.cpp" line="14">
+<skipped />
+</testcase>
+<testcase classname="Math" name="CatchesAWrongExpectation" assertions="1" time="0.001" file="tests/e2e/c/cpputest_mixed.cpp" line="12">
+<failure message="tests/e2e/c/cpputest_mixed.cpp:12: LONGS_EQUAL(6, add(2, 3)) failed{newline}	expected &lt;6 (0x6)&gt;{newline}	but was  &lt;5 (0x5)&gt;" type="AssertionFailedError">
+</failure>
+</testcase>
+<testcase classname="Math" name="AddsSmallNumbers" assertions="1" time="0.000" file="tests/e2e/c/cpputest_mixed.cpp" line="10">
+</testcase>
+<system-out></system-out>
+<system-err></system-err>
+</testsuite>
