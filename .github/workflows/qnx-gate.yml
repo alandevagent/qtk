@@ -1,0 +1,45 @@
+name: qnx-gate
+
+# The qtk quality gate on a real QNX target: tests (JUnit), coverage (Cobertura, fail-under),
+# leaks (librcheck) and sanitizers (ASan/UBSan), via scripts/ci-gate.sh.
+# The QNX SDK and target images cannot be redistributed, so this runs on a self-hosted runner
+# that has the SDK installed and reaches a target over SSH (qtk target add ...), labelled `qnx`.
+# Start it by hand (Actions tab) or call it from another workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      fail-under:
+        description: Minimum line coverage in percent
+        default: "90"
+  workflow_call:
+    inputs:
+      fail-under:
+        type: string
+        default: "90"
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: [self-hosted, linux, qnx]
+    timeout-minutes: 30
+    env:
+      FAIL_UNDER: ${{ inputs.fail-under || '90' }}
+      QNX_SDP_ENV: ${{ vars.QNX_SDP_ENV || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Tests, coverage, leaks and sanitizers on QNX
+        shell: bash
+        run: |
+          source "${QNX_SDP_ENV:-$HOME/qnx800/qnxsdp-env.sh}"
+          QTK="uv run qtk" OUT=qtk-reports bash scripts/ci-gate.sh
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qtk-reports
+          path: qtk-reports

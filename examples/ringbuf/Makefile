@@ -2,6 +2,7 @@
 #   make                 normal build
 #   make COVERAGE=1      instrumented build for `qtk cov run` / `qtk cov report`
 #   make GTEST=1         also the GoogleTest version, for `qtk test`
+#   make SAN=1           AddressSanitizer + UBSan build, for `qtk sanitize`
 #                        (run scripts/fetch-test-frameworks.sh first)
 #   make VARIANT=gcc_ntoaarch64le   another target CPU (untested here)
 QCC     ?= qcc
@@ -15,6 +16,12 @@ ifeq ($(COVERAGE),1)
 # qcc rejects gcc's --coverage driver flag; these two are what it means.
 CFLAGS  += -fprofile-arcs -ftest-coverage
 LDFLAGS += -fprofile-arcs
+endif
+
+ifeq ($(SAN),1)
+# qcc does not add the sanitizer runtimes by itself.
+CFLAGS  += -fsanitize=address,undefined -fno-omit-frame-pointer
+LDFLAGS += -fsanitize=address,undefined -lasan -lubsan
 endif
 
 TARGETS := $(BUILD)/test_ringbuf

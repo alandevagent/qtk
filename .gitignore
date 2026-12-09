@@ -24,3 +24,4 @@ qnx800/
 bugreport-*.zip
 .claude/settings.local.json
 .claude/worktrees/
+qtk-reports/
