@@ -7,7 +7,6 @@ reported back on stderr with exit code 2 so Claude sees them and fixes them.
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +20,7 @@ def main() -> int:
     file_path = (payload.get("tool_input") or {}).get("file_path") or ""
     if not file_path.endswith(".py"):
         return 0
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
+    root = Path(__file__).resolve().parents[2]  # repo root, independent of hook env
     path = Path(file_path)
     if not path.exists():
         return 0

@@ -7,7 +7,6 @@ Skips when nothing under src/ or tests/ changed, and never loops (stop_hook_acti
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -31,7 +30,7 @@ def main() -> int:
         payload = {}
     if payload.get("stop_hook_active"):
         return 0
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
+    root = Path(__file__).resolve().parents[2]  # repo root, independent of hook env
     if not (root / "tests").is_dir() or not changed_python(root):
         return 0
     result = subprocess.run(

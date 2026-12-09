@@ -33,7 +33,7 @@
           {
             "type": "command",
             "shell": "powershell",
-            "command": "python \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/fmt.py\"",
+            "command": "python \"$(git rev-parse --show-toplevel)/.claude/hooks/fmt.py\"",
             "timeout": 30
           }
         ]
@@ -45,7 +45,7 @@
           {
             "type": "command",
             "shell": "powershell",
-            "command": "python \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/stop_tests.py\"",
+            "command": "python \"$(git rev-parse --show-toplevel)/.claude/hooks/stop_tests.py\"",
             "timeout": 120
           }
         ]
