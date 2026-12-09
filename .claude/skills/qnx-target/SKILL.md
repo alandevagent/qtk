@@ -152,3 +152,8 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - On the VM: the AFL++ fork server works, `afl-showmap` coverage grows with input depth, signal 11 is
   detected, and `afl-fuzz -V 90` found a 4-byte magic crash. Run with
   `AFL_NO_UI=1 AFL_SKIP_CPUFREQ=1`. Do not publish execs/sec (speed claims about QNX are off limits).
+- aarch64le: AFL++, the runtime and instrumented programs build with `ntoaarch64-gcc`'s plugin
+  headers, but an aarch64 QEMU image cannot be built here: `mkqnximage --arch=aarch64le` fails
+  with "Host file 'startup-qemu-virt' not available" (the SDK has only x86 startups; the QEMU
+  aarch64 BSP must be installed from QNX Software Center). `scripts/qnxvm.sh` takes
+  `QNX_VM_ARCH=aarch64le` for when it is.

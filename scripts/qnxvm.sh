@@ -1,30 +1,40 @@
 #!/usr/bin/env bash
-# Build (first time) and manage a headless QNX 8.0 x86_64 QEMU VM for qtk development.
+# Build (first time) and manage a headless QNX 8.0 QEMU VM for qtk development.
 # Runs inside Linux/WSL with QNX SDP 8.0 installed. Usage: scripts/qnxvm.sh start|stop|status|ip
+# QNX_VM_ARCH=aarch64le gives a second VM (ssh alias qnxvm-aarch64le) that runs beside the
+# x86_64 one (ssh alias qnxvm).
 set -euo pipefail
 
 SDP="${QNX_SDP:-$HOME/qnx800}"
-VM_DIR="${QNX_VM_DIR:-$HOME/qnx_vm}"
+ARCH="${QNX_VM_ARCH:-x86_64}"
+case "$ARCH" in
+  x86_64) SUFFIX="" ;;
+  aarch64le) SUFFIX="-aarch64le" ;;
+  *) echo "QNX_VM_ARCH must be x86_64 or aarch64le" >&2; exit 2 ;;
+esac
+VM_DIR="${QNX_VM_DIR:-$HOME/qnx_vm$SUFFIX}"
 KEY="${QNX_SSH_KEY:-$HOME/.ssh/id_ed25519}"
 RAM="${QNX_VM_RAM:-4G}" # AddressSanitizer on QNX refuses to start with less than 3 GB
-UNIT=qnxvm
-SSH_ALIAS=qnxvm
+UNIT="qnxvm$SUFFIX"
+SSH_ALIAS="qnxvm$SUFFIX"
 
 sdp_env() { # shellcheck disable=SC1091
   source "$SDP/qnxsdp-env.sh" >/dev/null
 }
 
 vm_ip() {
-  # Newest DHCP lease on libvirt's default network (the only guest on it is this VM).
+  # Newest DHCP lease on libvirt's default network for this image's MAC address.
+  local mac
+  mac="$(sed -n "s/^OPT_MACADDR='\(.*\)'\$/\1/p" "$VM_DIR/output/options" 2>/dev/null)"
   virsh net-dhcp-leases default 2>/dev/null |
-    awk '$5 ~ /\// {split($5, a, "/"); ip = a[1]} END {print ip}'
+    awk -v mac="$mac" '$5 ~ /\// && (mac == "" || $3 == mac) {split($5, a, "/"); ip = a[1]} END {print ip}'
 }
 
 build() {
   [ -f "$KEY" ] || ssh-keygen -q -t ed25519 -N "" -f "$KEY"
   mkdir -p "$VM_DIR"
-  (cd "$VM_DIR" && sdp_env && mkqnximage --type=qemu --arch=x86_64 --ram="$RAM" --ssh-ident="$KEY.pub" \
-    --hostname=qnxvm --data-size=512 --noprompt)
+  (cd "$VM_DIR" && sdp_env && mkqnximage --type=qemu --arch="$ARCH" --ram="$RAM" --ssh-ident="$KEY.pub" \
+    --hostname="qnxvm$SUFFIX" --data-size=512 --noprompt)
 }
 
 ensure_network() {
