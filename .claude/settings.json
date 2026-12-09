@@ -1,0 +1,55 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync*)",
+      "Bash(uv run *)",
+      "Bash(uv lock*)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(wsl -d Ubuntu-24.04 -- *)",
+      "PowerShell(uv sync*)",
+      "PowerShell(uv run *)",
+      "PowerShell(uv lock*)",
+      "PowerShell(git status*)",
+      "PowerShell(git diff*)",
+      "PowerShell(git log*)",
+      "PowerShell(git add *)",
+      "PowerShell(git commit *)",
+      "PowerShell(wsl -d Ubuntu-24.04 -- *)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "PowerShell(git push*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "python \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/fmt.py\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "powershell",
+            "command": "python \"$env:CLAUDE_PROJECT_DIR/.claude/hooks/stop_tests.py\"",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,146 @@
+"""The only place qtk talks to a target: system OpenSSH (`ssh`, `scp`) via subprocess.
+
+Everything else depends on the `Transport` protocol so unit tests can use a fake.
+"""
+
+from __future__ import annotations
+
+import shlex
+import shutil
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Protocol
+
+from qtk.errors import QtkError
+from qtk.target import Target
+
+SSH_CONNECT_FAILED = 255  # OpenSSH's exit code when it cannot connect or authenticate
+
+
+@dataclass(frozen=True)
+class RunResult:
+    """Outcome of a remote command. stdout/stderr are empty when output was streamed."""
+
+    returncode: int
+    stdout: str = ""
+    stderr: str = ""
+
+
+class Transport(Protocol):
+    target: Target
+
+    def run(
+        self, command: str, *, stream: bool = False, timeout: float | None = None
+    ) -> RunResult: ...
+
+    def interactive(self, command: str | None = None) -> int: ...
+
+    def push(self, local: Path, remote: str) -> None: ...
+
+    def pull(self, remote: str, local: Path) -> None: ...
+
+
+def quote(*parts: str) -> str:
+    """Join arguments into one command line for the target's POSIX shell."""
+    return " ".join(shlex.quote(p) for p in parts)
+
+
+class SshTransport:
+    """Runs commands and copies files with the host's OpenSSH client."""
+
+    def __init__(self, target: Target, *, connect_timeout: int = 10) -> None:
+        self.target = target
+        self.connect_timeout = connect_timeout
+
+    # -- argument building (pure, unit-tested) ---------------------------------
+
+    def _common_options(self) -> list[str]:
+        opts = ["-o", f"ConnectTimeout={self.connect_timeout}"]
+        if self.target.key:
+            opts += ["-i", self.target.key]
+        for option in self.target.ssh_options:
+            opts += ["-o", option]
+        return opts
+
+    def _destination(self) -> str:
+        return f"{self.target.user}@{self.target.host}"
+
+    def ssh_args(self, command: str | None, *, tty: bool = False) -> list[str]:
+        args = ["ssh", "-p", str(self.target.port), *self._common_options()]
+        args += ["-t"] if tty else ["-o", "BatchMode=yes", "-T"]
+        args.append(self._destination())
+        if command is not None:
+            args.append(command)
+        return args
+
+    def scp_args(self, sources: list[str], dest: str, *, recursive: bool) -> list[str]:
+        args = ["scp", "-P", str(self.target.port), "-o", "BatchMode=yes", "-q"]
+        args += self._common_options()
+        if recursive:
+            args.append("-r")
+        return [*args, *sources, dest]
+
+    def remote_path(self, path: str) -> str:
+        return f"{self._destination()}:{path}"
+
+    # -- operations ---------------------------------------------------------------
+
+    def run(self, command: str, *, stream: bool = False, timeout: float | None = None) -> RunResult:
+        args = self.ssh_args(command)
+        try:
+            if stream:
+                streamed = subprocess.run(args, timeout=timeout, check=False)
+                result = RunResult(streamed.returncode)
+            else:
+                proc = subprocess.run(
+                    args,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=timeout,
+                    check=False,
+                )
+                result = RunResult(proc.returncode, proc.stdout, proc.stderr)
+        except FileNotFoundError:
+            raise QtkError("ssh not found; install OpenSSH") from None
+        except subprocess.TimeoutExpired:
+            raise QtkError(f"command timed out after {timeout}s on {self.target.name}") from None
+        if result.returncode == SSH_CONNECT_FAILED:
+            detail = result.stderr.strip().splitlines()[-1:] or ["see ssh output above"]
+            raise QtkError(
+                f"cannot reach target {self.target.name} ({self.target.host}): {detail[0]}"
+            )
+        return result
+
+    def interactive(self, command: str | None = None) -> int:
+        _require("ssh")
+        return subprocess.run(self.ssh_args(command, tty=True), check=False).returncode
+
+    def push(self, local: Path, remote: str) -> None:
+        if not local.exists():
+            raise QtkError(f"no such file: {local}")
+        self._scp([str(local)], self.remote_path(remote), recursive=local.is_dir())
+
+    def pull(self, remote: str, local: Path) -> None:
+        self._scp([self.remote_path(remote)], str(local), recursive=True)
+
+    def _scp(self, sources: list[str], dest: str, *, recursive: bool) -> None:
+        _require("scp")
+        proc = subprocess.run(
+            self.scp_args(sources, dest, recursive=recursive),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        if proc.returncode != 0:
+            message = proc.stderr.strip() or f"scp exited with {proc.returncode}"
+            raise QtkError(f"copy failed: {message}")
+
+
+def _require(tool: str) -> None:
+    if shutil.which(tool) is None:
+        raise QtkError(f"{tool} not found; install OpenSSH")
