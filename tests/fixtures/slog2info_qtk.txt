@@ -1,0 +1,1076 @@
+1796812751.923               pci_server.28676              pci_log*   1      0      SLOG2_INFO  INFO ,1,-10,0 [28676:1]:  
+1796812751.923               pci_server.28676              pci_log    1      0      SLOG2_INFO  INFO ,1,-10,0 [28676:1]: + PCI Server v3.2 init start +
+1796812752.221               pci_server.28676              pci_log    1      0      SLOG2_INFO  INFO ,1,-10,0 [28676:1]: + PCI Server v3.2 init complete, OK [(PCI_ERR_OK)] +
+1796812752.221               pci_server.28676              pci_log    1      0      SLOG2_INFO  INFO ,1,-10,0 [28676:1]:  
+1796812752.239                devb_eide.65544                 slog*   1      0      SLOG2_INFO  (devb-eide) 1.00A (Nov 20 2023 10:08:10)
+1796812752.240                devb_eide.65544                 slog    1      0      SLOG2_INFO  (libcam.so) (Nov 20 2023 10:07:55) bver 7020019
+1796812752.240                devb_eide.65544                 slog    1      0   SLOG2_WARNING  PCI WARN [65544]: _pci_attach() - deprecated interface. Switch your code to the new PCI server API's in <pci/pci.h>
+1796812752.240                devb_eide.65544                 slog    1      0   SLOG2_WARNING  PCI WARN [65544]: _pci_present() - deprecated interface. Switch your code to the new PCI server API's in <pci/pci.h>
+1796812752.241                devb_eide.65544                 slog    1      0   SLOG2_WARNING  PCI WARN [65544]: _pci_read_config_bus() - deprecated interface. Switch your code to the new PCI server API's in <pci/pci.h>
+1796812752.242                devb_eide.65544                 slog    1      0   SLOG2_WARNING  PCI WARN [65544]: _pci_attach_device() - deprecated interface. Switch your code to the new PCI server API's in <pci/pci.h>
+1796812752.248                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_identify_devices: Intel 82371SB vid 0x8086, did 0x7010, class 0x10180 rev 0, busno 0, dfunc 9
+1796812752.248                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_identify_devices: cmd_addr 0x1f0, cntl_addr 0x3f4, irq 0xe, chnl 0, udma -1, mdma 2, sdma 0, pio 4
+1796812752.248                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_identify_devices: probing dev 0 status 50, error 0
+1796812752.248                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_identify_devices: probing dev 1 status 0, error 0
+1796812752.349                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_display_identify: mdl QEMU HARDDISK sn QM00001 fw 2.5+ tid 0, cable 80, max udma 5, cur udma 5, max mdma 2, cur mdma 0, max sdma 2, cur sdma 0, pio 4, mblk 16
+1796812752.350                devb_eide.65544                 slog    1      0   SLOG2_WARNING  PCI WARN [65544]: _pci_write_config_bus() - deprecated interface. Switch your code to the new PCI server API's in <pci/pci.h>
+1796812752.352                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_init_devices: QEMU HARDDISK path 0, tid 0, udma -1, mdma 2, sdma 0, pio 4, mblk 16
+1796812752.352                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_identify_devices: Intel 82371SB vid 0x8086, did 0x7010, class 0x10180 rev 0, busno 0, dfunc 9
+1796812752.352                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_identify_devices: cmd_addr 0x170, cntl_addr 0x374, irq 0xf, chnl 1, udma -1, mdma 2, sdma 0, pio 4
+1796812752.352                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_identify_devices: probing dev 0 status 50, error 0
+1796812752.352                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_identify_devices: probing dev 1 status 0, error 0
+1796812752.452                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_identify: chk 4 cmd ec, tid 0, status 41, astatus 41, error 4
+1796812752.553                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_display_identify: mdl QEMU DVD-ROM sn QM00003 fw 2.5+ tid 0, cable 40, max udma 5, cur udma 5, max mdma 2, cur mdma 0, max sdma 2, cur sdma 0, pio 4, mblk 0
+1796812752.554                devb_eide.65544                 slog    1      0     SLOG2_ERROR  eide_init_devices: QEMU DVD-ROM path 1, tid 0, udma -1, mdma 2, sdma 0, pio 4, mblk 0
+1796812752.555                devb_eide.65544                 slog    1    100      SLOG2_INFO  (cam-disk.so) (Nov 20 2023 10:08:01)
+1796812752.577                devb_eide.65544                 slog    1      0     SLOG2_ERROR  xpt_peripheral_drivers:  dlopen cam-cdrom.so errno No such file or directory ptl-1:0:0
+1796812752.611                  random.131081              qcrypto*   1      0    SLOG2_NOTICE  qcrypto: default tag: 'random'
+1796812752.611                  random.131081              qcrypto    1      0    SLOG2_NOTICE  qcrypto: loading configuration file '/proc/boot/qcrypto.conf'
+1796812752.613                  random.131081              qcrypto    1      0    SLOG2_NOTICE  qcrypto: 'openssl-3' plugin loaded
+1796812752.642                devc_pty.155659                 slog*   1      0   SLOG2_WARNING  io-char: Invalid option
+1796812753.765                  dhcpcd.221199                 slog*   1      0      SLOG2_INFO  <30>Dec 09 10:39:13 dhcpcd[221199-1]: dhcpcd-10.0.1 starting
+1796812753.768                  dhcpcd.221199                 slog    1      0      SLOG2_INFO  <30>Dec 09 10:39:13 dhcpcd[225297-1]: DUID 00:01:00:01:32:ab:ea:69:52:54:00:33:0a:56
+1796812753.782                  dhcpcd.221199                 slog    1      0      SLOG2_INFO  <30>Dec 09 10:39:13 dhcpcd[225297-1]: vtnet0: IAID 00:33:0a:56
+1796812754.268                  dhcpcd.221199                 slog    1      0      SLOG2_INFO  <30>Dec 09 10:39:14 dhcpcd[225297-1]: vtnet0: soliciting an IPv6 router
+1796812755.271                  dhcpcd.221199                 slog    1      0      SLOG2_INFO  <30>Dec 09 10:39:15 dhcpcd[225297-1]: vtnet0: rebinding lease of 192.168.122.242
+1796812755.273                  dhcpcd.221199                 slog    1      0      SLOG2_INFO  <30>Dec 09 10:39:15 dhcpcd[225297-1]: vtnet0: probing address 192.168.122.242/24
+1796812760.756                  dhcpcd.221199                 slog    1      0      SLOG2_INFO  <30>Dec 09 10:39:20 dhcpcd[225297-1]: vtnet0: leased 192.168.122.242 for 3600 seconds
+1796812760.756                  dhcpcd.221199                 slog    1      0      SLOG2_INFO  <30>Dec 09 10:39:20 dhcpcd[225297-1]: vtnet0: adding route to 192.168.122.0/24
+1796812760.757                  dhcpcd.221199                 slog    1      0      SLOG2_INFO  <30>Dec 09 10:39:20 dhcpcd[225297-1]: vtnet0: adding default route via 192.168.122.1
+1796812767.789                  dhcpcd.221199                 slog    1      0   SLOG2_WARNING  <28>Dec 09 10:39:27 dhcpcd[225297-1]: vtnet0: no IPv6 Routers available
+1796813049.050                 io_sock.163853          main_buffer*  34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813050.059                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813050.060                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813050.060                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813051.068                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813051.068                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813051.069                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813052.072                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813052.073                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813052.073                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813053.074                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813053.075                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813053.076                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813054.088                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813054.088                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813054.089                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813055.097                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813055.098                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813055.098                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813056.105                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813056.106                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813056.106                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813057.108                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813057.109                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813057.109                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813058.120                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813058.121                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813058.121                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813059.132                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813059.132                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813059.132                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813060.140                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813060.140                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813060.140                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813061.145                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813061.146                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813061.146                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813062.149                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813062.149                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813062.149                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813063.159                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813063.160                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813063.160                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813064.169                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813064.169                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813064.169                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813065.177                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813065.177                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813065.177                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813066.179                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813066.180                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813066.180                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813067.194                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813067.195                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813067.195                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813068.207                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813068.208                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813068.208                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813069.217                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813069.217                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813069.218                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813070.223                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813070.224                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813070.224                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813071.227                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813071.227                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813071.228                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813072.229                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813072.229                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813072.229                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813073.238                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813073.238                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813073.238                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813074.244                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813074.244                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813074.245                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813075.245                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813075.246                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813075.246                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813076.253                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813076.254                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813076.254                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813077.259                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813077.259                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813077.260                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813078.264                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813078.264                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813078.264                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813079.265                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813079.266                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813079.266                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813080.268                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813080.269                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813080.269                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813081.271                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813081.272                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813081.272                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813082.274                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813082.274                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813082.275                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813083.285                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813083.286                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813083.286                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813084.296                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813084.297                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813084.297                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813085.303                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813085.304                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813085.304                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813086.306                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813086.307                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813086.308                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813087.322                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813087.322                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813087.322                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813088.334                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813088.334                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813088.335                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813089.342                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813089.343                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813089.343                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813090.348                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813090.348                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813090.348                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813091.351                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813091.352                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813091.352                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813092.360                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813092.361                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813092.361                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813093.369                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813093.369                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813093.370                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813094.373                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813094.373                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813094.374                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813095.388                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813095.388                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813095.389                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813096.399                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813096.399                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813096.399                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813097.407                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813097.407                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813097.407                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813098.412                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813098.412                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813098.412                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813099.426                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813099.426                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813099.426                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813100.436                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813100.437                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813100.437                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813101.445                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813101.445                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813101.445                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813102.448                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813102.448                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813102.448                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813103.462                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813103.462                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813103.462                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813104.475                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813104.475                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813104.475                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813105.483                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813105.484                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813105.484                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813106.487                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813106.488                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813106.488                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813107.502                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813107.502                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813107.502                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813108.514                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813108.514                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813108.514                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813109.522                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813109.523                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813109.523                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813110.526                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813110.526                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813110.526                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813111.541                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813111.541                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813111.542                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813112.553                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813112.553                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813112.554                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813113.562                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813113.562                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813113.562                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813114.567                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813114.567                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813114.567                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813115.575                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813115.575                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813115.575                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813116.586                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813116.586                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813116.586                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813117.594                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813117.595                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813117.595                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813118.599                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813118.600                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813118.600                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813119.602                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813119.602                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813119.602                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813120.614                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813120.614                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813120.615                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813121.622                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813121.623                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813121.623                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813122.627                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813122.628                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813122.628                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813123.630                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813123.631                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813123.631                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813124.641                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813124.642                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813124.642                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813125.651                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813125.651                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813125.652                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813126.657                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813126.657                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813126.657                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813127.658                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813127.659                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813127.659                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813128.672                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813128.672                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813128.673                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813129.683                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813129.683                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813129.684                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813130.691                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813130.692                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813130.692                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813131.694                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813131.694                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813131.694                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813132.709                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813132.709                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813132.709                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813133.721                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813133.721                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813133.722                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813134.730                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813134.730                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813134.730                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813135.736                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813135.736                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813135.737                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813136.738                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813136.738                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813136.738                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813137.749                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813137.750                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813137.750                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813138.757                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813138.758                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813138.758                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813139.764                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813139.764                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813139.764                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813140.766                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813140.766                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813140.766                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813141.779                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813141.779                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813141.780                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813142.788                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813142.788                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813142.789                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813143.794                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813143.795                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813143.795                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813144.797                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813144.798                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813144.798                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813145.809                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813145.809                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813145.810                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813146.819                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813146.819                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813146.820                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813147.826                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813147.826                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813147.826                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813148.829                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813148.830                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813148.830                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813149.839                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813149.840                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813149.841                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813150.852                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813150.852                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813150.853                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813151.860                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813151.861                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813151.861                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813152.867                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813152.868                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813152.869                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813153.870                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813153.871                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813153.871                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813154.886                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813154.886                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813154.887                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813155.897                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813155.898                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813155.898                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813156.907                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813156.907                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813156.907                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813157.910                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813157.910                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813157.911                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813158.911                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813158.912                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813158.912                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813159.925                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813159.925                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813159.926                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813160.936                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813160.936                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813160.937                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813161.944                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813161.945                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813161.945                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813162.946                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813162.947                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813162.947                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813163.958                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813163.958                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813163.958                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813164.969                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813164.969                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813164.970                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813165.978                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813165.978                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813165.979                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813166.984                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813166.984                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813166.984                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813167.985                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813167.985                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813167.985                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813168.993              io_usb_otg.282643           io-usb-otg*   8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813168.993              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813168.993              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d45e0, 331137f860
+1796813168.994                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813168.994              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813168.994              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813168.994              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813168.994                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813168.994              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813168.994              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d71d0, 3311386870
+1796813168.994                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813170.001              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813170.001              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813170.001              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813170.001              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813170.001              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d9e30, 331137f860
+1796813170.001                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813170.001              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813170.001              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813170.001              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813170.002                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813170.002              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813170.002              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113c9c50, 3311386870
+1796813170.002                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813171.007              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813171.007              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813171.007              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813171.008              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813171.008              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113cc8b0, 331137f860
+1796813171.008                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813171.008              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813171.008              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813171.008              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813171.008                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813171.008              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813171.008              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d45e0, 3311386870
+1796813171.008                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813172.010              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813172.010              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813172.010              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813172.010              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813172.010              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d71d0, 331137f860
+1796813172.011                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813172.011              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813172.011              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813172.011              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813172.011                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813172.011              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813172.011              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d9e30, 3311386870
+1796813172.011                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113c9c50, 331137f860
+1796813173.015                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813173.015                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813173.015              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113cc8b0, 3311386870
+1796813173.015                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d45e0, 331137f860
+1796813174.019                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813174.019                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813174.019              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d71d0, 3311386870
+1796813174.019                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813175.022              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813175.022              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813175.022              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813175.022              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813175.022              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d9e30, 331137f860
+1796813175.023                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813175.023              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813175.023              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813175.023              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813175.023                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813175.023              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813175.023              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113c9c50, 3311386870
+1796813175.023                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113cc8b0, 331137f860
+1796813176.025                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813176.025                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813176.025              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d45e0, 3311386870
+1796813176.026                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813177.037              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813177.037              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813177.037              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813177.037              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813177.037              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d71d0, 331137f860
+1796813177.037                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813177.038              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813177.038              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813177.038              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813177.038                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813177.038              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813177.038              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d9e30, 3311386870
+1796813177.038                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813178.045              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813178.045              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813178.045              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813178.045              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813178.045              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113c9c50, 331137f860
+1796813178.046                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813178.046              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813178.046              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813178.046              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813178.046                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813178.046              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813178.046              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113cc8b0, 3311386870
+1796813178.046                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813179.050              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813179.050              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813179.050              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813179.050              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813179.050              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d45e0, 331137f860
+1796813179.050                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813179.050              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813179.050              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813179.051              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813179.051                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813179.051              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813179.051              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 3311386870
+1796813179.051                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813180.053              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813180.053              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813180.053              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813180.053              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813180.053              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 331137f860
+1796813180.054                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813180.054              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813180.054              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813180.054              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813180.054                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813180.054              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813180.054              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 3311386870
+1796813180.054                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 331137f860
+1796813181.063                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813181.063                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813181.063              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 3311386870
+1796813181.064                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 331137f860
+1796813182.071                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813182.071                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813182.071              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 3311386870
+1796813182.071                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813183.075              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813183.075              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813183.075              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813183.075              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813183.075              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 331137f860
+1796813183.076                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813183.076              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813183.076              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813183.076              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813183.076                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813183.076              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813183.076              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 3311386870
+1796813183.076                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813184.086              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813184.086              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813184.086              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813184.086              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813184.086              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 331137f860
+1796813184.087                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813184.087              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813184.087              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813184.087              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813184.087                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813184.087              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813184.087              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 3311386870
+1796813184.087                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 331137f860
+1796813185.098                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813185.098                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813185.098              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 3311386870
+1796813185.098                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 331137f860
+1796813186.106                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813186.106                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813186.106              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 3311386870
+1796813186.106                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813187.110              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813187.110              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813187.110              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813187.110              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813187.110              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 331137f860
+1796813187.110                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813187.110              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813187.110              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813187.110              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813187.111                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813187.111              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813187.111              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 3311386870
+1796813187.111                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813188.111              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813188.111              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813188.111              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813188.111              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813188.111              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 331137f860
+1796813188.112                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813188.112              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813188.112              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813188.112              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813188.112                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813188.112              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813188.112              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113cc8b0, 3311386870
+1796813188.113                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813189.124              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813189.124              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813189.124              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813189.124              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813189.124              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d45e0, 331137f860
+1796813189.124                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813189.124              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813189.124              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813189.125              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813189.125                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813189.125              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813189.125              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d71d0, 3311386870
+1796813189.125                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813190.133              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813190.133              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813190.133              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813190.133              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813190.133              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d9e30, 331137f860
+1796813190.133                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813190.133              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813190.133              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813190.133              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813190.134                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813190.134              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813190.134              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113c9c50, 3311386870
+1796813190.134                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813191.138              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813191.138              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813191.138              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813191.138              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813191.138              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113cc8b0, 331137f860
+1796813191.138                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813191.138              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813191.138              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813191.139              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813191.139                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813191.139              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813191.139              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 3311386870
+1796813191.139                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813192.141              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813192.141              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813192.141              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813192.141              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813192.141              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 331137f860
+1796813192.141                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813192.141              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813192.141              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813192.141              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813192.142                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813192.142              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813192.142              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 3311386870
+1796813192.142                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 331137f860
+1796813193.151                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813193.151                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813193.151              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 3311386870
+1796813193.152                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813194.160              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813194.160              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813194.160              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813194.160              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813194.160              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 331137f860
+1796813194.160                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813194.160              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813194.160              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813194.160              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813194.161                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813194.161              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813194.161              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 3311386870
+1796813194.161                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813195.165              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813195.165              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813195.165              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813195.165              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813195.165              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 331137f860
+1796813195.165                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813195.165              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813195.165              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813195.165              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813195.166                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813195.166              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813195.166              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 3311386870
+1796813195.166                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813196.167              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813196.167              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813196.168              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813196.168              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813196.168              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 331137f860
+1796813196.168                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813196.168              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813196.168              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813196.168              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813196.168                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813196.168              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813196.168              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 3311386870
+1796813196.168                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813197.180              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813197.180              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813197.181              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813197.181              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813197.181              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 331137f860
+1796813197.181                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813197.181              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813197.181              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813197.181              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813197.182                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813197.182              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813197.182              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 3311386870
+1796813197.182                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813198.189              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813198.189              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813198.189              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813198.189              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813198.189              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 331137f860
+1796813198.190                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813198.190              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813198.190              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813198.190              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813198.190                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813198.190              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813198.190              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 3311386870
+1796813198.190                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 331137f860
+1796813199.194                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813199.194                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813199.194              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 3311386870
+1796813199.195                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 331137f860
+1796813200.201                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813200.201                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813200.201              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 3311386870
+1796813200.201                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813201.213              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813201.213              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813201.214              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813201.214              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813201.214              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 331137f860
+1796813201.214                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813201.214              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813201.214              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813201.214              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813201.214                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813201.214              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813201.214              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 3311386870
+1796813201.214                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813202.223              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813202.223              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813202.223              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813202.223              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813202.223              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 331137f860
+1796813202.224                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813202.224              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813202.224              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813202.224              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813202.224                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813202.224              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813202.224              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 3311386870
+1796813202.224                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813203.230              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813203.230              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813203.230              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813203.230              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813203.230              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 331137f860
+1796813203.230                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813203.230              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813203.230              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813203.230              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813203.230                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813203.231              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813203.231              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 3311386870
+1796813203.231                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813204.233              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813204.233              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813204.233              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813204.233              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813204.233              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 331137f860
+1796813204.233                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813204.233              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813204.233              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813204.234              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813204.234                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813204.234              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813204.234              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 3311386870
+1796813204.234                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 331137f860
+1796813205.248                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813205.248                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813205.248              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 3311386870
+1796813205.248                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813206.259              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813206.259              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813206.259              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813206.259              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813206.259              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 331137f860
+1796813206.259                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813206.260              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813206.260              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813206.260              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813206.260                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813206.260              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813206.260              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 3311386870
+1796813206.260                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813207.268              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813207.268              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813207.268              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813207.268              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813207.268              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 331137f860
+1796813207.269                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813207.269              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813207.269              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813207.269              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813207.269                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813207.269              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813207.269              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 3311386870
+1796813207.269                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813208.274              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813208.274              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813208.274              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813208.274              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813208.274              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 331137f860
+1796813208.274                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813208.274              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813208.274              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813208.275              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813208.275                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813208.275              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813208.275              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 3311386870
+1796813208.275                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813208.689         sshd_session.544770..1                 slog*   1      0      SLOG2_INFO  <38>Dec 09 10:46:48 sshd-session[544770-1]: Accepted publickey for root from 192.168.122.1 port 42302 ssh2: ED25519 SHA256:REDACTEDxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+1796813208.723            sshd_session.557074                 slog*   1      0      SLOG2_INFO  <38>Dec 09 10:46:48 sshd-session[557074-1]: Received disconnect from 192.168.122.1 port 42302:11: disconnected by user
+1796813208.724         sshd_session.557074..0                 slog*   1      0      SLOG2_INFO  <38>Dec 09 10:46:48 sshd-session[557074-1]: Disconnected from user root 192.168.122.1 port 42302
+1796813209.276              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813209.276              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813209.276              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813209.276              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813209.276              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 331137f860
+1796813209.277                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813209.277              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813209.277              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813209.277              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813209.277                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813209.277              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813209.277              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 3311386870
+1796813209.278                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813210.292              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813210.292              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813210.292              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813210.292              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813210.292              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 331137f860
+1796813210.292                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813210.292              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813210.292              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813210.292              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813210.293                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813210.293              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813210.293              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 3311386870
+1796813210.293                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 331137f860
+1796813211.304                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813211.304                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813211.304              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 3311386870
+1796813211.305                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813212.311              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813212.311              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813212.311              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813212.311              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813212.311              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d71d0, 331137f860
+1796813212.311                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813212.312              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813212.312              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813212.312              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813212.312                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813212.312              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813212.312              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d9e30, 3311386870
+1796813212.312                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113c9c50, 331137f860
+1796813213.317                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813213.317                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813213.317              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113cc8b0, 3311386870
+1796813213.317                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813214.319              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813214.319              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:5]: 
+1796813214.319              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:5]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813214.319              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:5]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813214.319              io_usb_otg.282643           io-usb-otg    5     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:5]: usbdi_client 0x33113d45e0, 331137f860
+1796813214.319                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813214.319              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813214.319              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813214.320              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813214.320                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813214.320              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813214.320              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d71d0, 3311386870
+1796813214.320                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813215.332              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813215.332              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813215.332              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813215.332              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813215.332              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d9e30, 331137f860
+1796813215.333                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813215.333              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813215.333              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813215.333              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813215.333                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813215.333              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813215.333              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113c9c50, 3311386870
+1796813215.333                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813216.343              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813216.343              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813216.343              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813216.343              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813216.343              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113cc8b0, 331137f860
+1796813216.344                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813216.344              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813216.344              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813216.344              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813216.344                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813216.344              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813216.344              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d45e0, 3311386870
+1796813216.344                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d71d0, 331137f860
+1796813217.351                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813217.351                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813217.351              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d9e30, 3311386870
+1796813217.352                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813218.356              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813218.356              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813218.356              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813218.356              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813218.356              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113c9c50, 331137f860
+1796813218.356                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813218.357              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813218.357              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813218.357              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113cc8b0 
+1796813218.357                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813218.357              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113cc8b0
+1796813218.357              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113cc8b0, 3311386870
+1796813218.357                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d45e0 
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d45e0
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d45e0, 331137f860
+1796813219.359                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d71d0 
+1796813219.359                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d71d0
+1796813219.359              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d71d0, 3311386870
+1796813219.359                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113d9e30 
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113d9e30
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113d9e30, 331137f860
+1796813220.370                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: <io-usb-otg> on QNX
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_connect(62)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_connect(53)[tid:8]: 
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_resmgr_connect(313)[tid:8]: usbdi_resmgr_connect: pid 163853 usbdi_client 33113c9c50 
+1796813220.370                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  iousb0: IOUSB rw connect failed
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_client_disconnect(102)[tid:8]: pid 163853 proc=io-sock 163853 usbdi_client 33113c9c50
+1796813220.370              io_usb_otg.282643           io-usb-otg    8     12    SLOG2_NOTICE  usbdi_sci1xx_disconnect(118)[tid:8]: usbdi_client 0x33113c9c50, 3311386870
+1796813220.370                 io_sock.163853          main_buffer   34     34      SLOG2_INFO  device_attach: iousb0 attach returned 6
+1796813220.445         sshd_session.638978..1                 slog*   1      0      SLOG2_INFO  <38>Dec 09 10:47:00 sshd-session[638978-1]: Accepted publickey for root from 192.168.122.1 port 33972 ssh2: ED25519 SHA256:REDACTEDxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+1796813220.461            sshd_session.651282                 slog*   1      0      SLOG2_INFO  <38>Dec 09 10:47:00 sshd-session[651282-1]: Received disconnect from 192.168.122.1 port 33972:11: disconnected by user
+1796813220.462         sshd_session.651282..0                 slog*   1      0      SLOG2_INFO  <38>Dec 09 10:47:00 sshd-session[651282-1]: Disconnected from user root 192.168.122.1 port 33972
+1796813220.552         sshd_session.675842..1                 slog*   1      0      SLOG2_INFO  <38>Dec 09 10:47:00 sshd-session[675842-1]: Accepted publickey for root from 192.168.122.1 port 33986 ssh2: ED25519 SHA256:REDACTEDxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

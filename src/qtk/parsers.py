@@ -1,0 +1,236 @@
+"""Turn QNX tool output (pidin, slog2info) into data.
+
+Formats are taken from real QNX 8.0 output captured in tests/fixtures/, not from guesses.
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
+from collections.abc import Iterable, Iterator
+from dataclasses import asdict, dataclass, field, replace
+from typing import Any
+
+# pidin with '|' separators: pid, tid, ppid, uid, prio+policy, state, blocked-on, thread name,
+# short name, full path. Names go last because they are the only fields that may hold spaces.
+PIDIN_FORMAT = "%a|%b|%e|%U|%p|%J|%B|%h|%N|%200n"
+PIDIN_FIELDS = 10
+
+# Thread states where "blocked on" is a process id (QNX message passing).
+MESSAGE_STATES = frozenset({"SEND", "REPLY"})
+
+_PRIO_RE = re.compile(r"^(\d+)([a-z]?)$")
+_POLICIES = {"f": "FIFO", "r": "RR", "o": "OTHER", "s": "SPORADIC", "i": "INTERRUPT"}
+
+
+@dataclass(frozen=True)
+class ThreadInfo:
+    pid: int
+    tid: int
+    ppid: int
+    uid: int
+    priority: int
+    policy: str
+    state: str
+    blocked_on: str
+    thread_name: str
+    name: str
+    path: str
+
+    @property
+    def blocked_on_pid(self) -> int | None:
+        """The server process this thread waits on, for SEND/REPLY-blocked threads."""
+        if self.state in MESSAGE_STATES and self.blocked_on.isdigit():
+            return int(self.blocked_on)
+        return None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**asdict(self), "blocked_on_pid": self.blocked_on_pid}
+
+
+@dataclass
+class ProcessInfo:
+    pid: int
+    ppid: int
+    uid: int
+    name: str
+    path: str
+    threads: list[ThreadInfo] = field(default_factory=list)
+
+    @property
+    def states(self) -> dict[str, int]:
+        return dict(Counter(t.state for t in self.threads))
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "pid": self.pid,
+            "ppid": self.ppid,
+            "uid": self.uid,
+            "name": self.name,
+            "path": self.path,
+            "threads": len(self.threads),
+            "states": self.states,
+        }
+
+
+def parse_pidin(text: str) -> list[ThreadInfo]:
+    """Parse `pidin -F PIDIN_FORMAT` output. Unparseable lines are skipped."""
+    threads: list[ThreadInfo] = []
+    for line in text.splitlines():
+        parts = [p.strip() for p in line.split("|", PIDIN_FIELDS - 1)]
+        if len(parts) != PIDIN_FIELDS or not parts[0].isdigit():
+            continue  # header or noise
+        pid, tid, ppid, uid, prio, state, blocked, tname, name, path = parts
+        match = _PRIO_RE.match(prio)
+        if not (tid.isdigit() and ppid.isdigit() and uid.isdigit() and match):
+            continue
+        threads.append(
+            ThreadInfo(
+                pid=int(pid),
+                tid=int(tid),
+                ppid=int(ppid),
+                uid=int(uid),
+                priority=int(match.group(1)),
+                policy=_POLICIES.get(match.group(2), match.group(2) or "-"),
+                state=state,
+                blocked_on=blocked,
+                thread_name=tname,
+                name=name,
+                path=_absolute(path),
+            )
+        )
+    return threads
+
+
+def group_processes(threads: list[ThreadInfo]) -> list[ProcessInfo]:
+    procs: dict[int, ProcessInfo] = {}
+    for t in threads:
+        proc = procs.get(t.pid)
+        if proc is None:
+            proc = procs[t.pid] = ProcessInfo(t.pid, t.ppid, t.uid, t.name, t.path)
+        proc.threads.append(t)
+    return sorted(procs.values(), key=lambda p: p.pid)
+
+
+def _absolute(path: str) -> str:
+    # pidin drops the leading '/' from most process paths ("proc/boot/ksh").
+    return path if not path or path.startswith("/") else "/" + path
+
+
+# -- slog2info --------------------------------------------------------------------------
+
+SLOG2INFO_ARGS = ("-f", "-S", "-t")  # epoch timestamps, severity names, thread ids
+
+SEVERITIES = ("SHUTDOWN", "CRITICAL", "ERROR", "WARNING", "NOTICE", "INFO", "DEBUG1", "DEBUG2")
+
+# The buffer column is empty on the "-----ONLINE-----" marker lines that live mode (-w/-W)
+# prints when a buffer set appears. Real output: tests/fixtures/slog2info_follow.txt
+_SLOG_RE = re.compile(
+    r"^(?P<time>\d+\.\d+)\s+(?P<bufset>\S+)\s+(?:(?P<buffer>\S+?)(?P<star>\*?)\s+)?"
+    r"(?P<tid>\d+)\s+(?P<code>\d+)\s+SLOG2_(?P<sev>[A-Z0-9]+)(?: {1,2}(?P<msg>.*))?$"
+)
+# Buffer set column: "<name>.<pid>", or "<name>.<pid>..<n>" for a process's extra buffer sets.
+_BUFSET_RE = re.compile(r"^(?P<name>.+?)\.(?P<pid>\d+)(?:\.\.\d+)?$")
+_ONLINE_MARKER = "-----ONLINE-----"
+
+
+@dataclass(frozen=True)
+class LogEntry:
+    time: float
+    buffer_set: str
+    pid: int | None
+    buffer: str
+    tid: int
+    code: int
+    severity: str
+    message: str
+
+    @property
+    def level(self) -> int:
+        """0 (SHUTDOWN) .. 7 (DEBUG2); lower is more severe. Unknown names count as 7 so the
+        default filter (everything) still shows them."""
+        if self.severity in SEVERITIES:
+            return SEVERITIES.index(self.severity)
+        return len(SEVERITIES) - 1
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**asdict(self), "level": self.level}
+
+
+_MARKER = object()  # a line slog2info prints that is not a log entry
+
+
+def _parse_line(line: str) -> LogEntry | object | None:
+    """An entry, _MARKER, or None for text that continues the previous entry."""
+    match = _SLOG_RE.match(line.rstrip("\r\n"))
+    if not match:
+        return None
+    message = (match["msg"] or "").rstrip()
+    if match["buffer"] is None and message == _ONLINE_MARKER:
+        return _MARKER
+    bufset = _BUFSET_RE.match(match["bufset"])
+    return LogEntry(
+        time=float(match["time"]),
+        buffer_set=bufset["name"] if bufset else match["bufset"],
+        pid=int(bufset["pid"]) if bufset else None,
+        buffer=match["buffer"] or "",
+        tid=int(match["tid"]),
+        code=int(match["code"]),
+        severity=match["sev"],
+        message=message,
+    )
+
+
+def parse_slog2_line(line: str) -> LogEntry | None:
+    entry = _parse_line(line)
+    return entry if isinstance(entry, LogEntry) else None
+
+
+def iter_slog2(lines: Iterable[str], *, merge: bool = True) -> Iterator[LogEntry]:
+    """Entries from `slog2info -f -S -t` lines; marker lines are dropped.
+
+    A line that does not start an entry continues the previous one. With merge=True it is
+    appended to that entry's message (needs the next line before yielding, so use it for
+    snapshots). With merge=False it is yielded at once as its own entry with the same header,
+    which suits live streaming.
+    """
+    last: LogEntry | None = None
+    for line in lines:
+        parsed = _parse_line(line)
+        if parsed is _MARKER:
+            continue
+        if isinstance(parsed, LogEntry):
+            if merge and last is not None:
+                yield last
+            last = parsed
+            if not merge:
+                yield parsed
+        elif last is not None and line.strip():
+            text = line.rstrip()
+            if merge:
+                last = replace(last, message=f"{last.message}\n{text}")
+            else:
+                yield replace(last, message=text)
+    if merge and last is not None:
+        yield last
+
+
+def parse_slog2(text: str) -> list[LogEntry]:
+    """Parse a `slog2info -f -S -t` snapshot; multi-line messages are joined."""
+    return list(iter_slog2(text.splitlines()))
+
+
+def severity_level(name: str) -> int:
+    """Accepts 'warning', 'WARNING', 'warn' or a number 0-7."""
+    value = name.strip().upper()
+    if value.isdigit() and int(value) < len(SEVERITIES):
+        return int(value)
+    if value in SEVERITIES:
+        return SEVERITIES.index(value)
+    matches = [i for i, sev in enumerate(SEVERITIES) if value and sev.startswith(value)]
+    if len(matches) == 1:
+        return matches[0]
+    choices = ", ".join(SEVERITIES).lower()
+    if matches:
+        raise ValueError(f"severity {name!r} is ambiguous; use one of {choices}")
+    raise ValueError(f"unknown severity {name!r}; use one of {choices}")

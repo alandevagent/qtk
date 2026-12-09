@@ -9,6 +9,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -36,6 +37,10 @@ class Transport(Protocol):
     ) -> RunResult: ...
 
     def interactive(self, command: str | None = None) -> int: ...
+
+    def lines(self, command: str) -> Iterator[str]:
+        """Yield the command's stdout line by line as it arrives (for live logs)."""
+        ...
 
     def push(self, local: Path, remote: str) -> None: ...
 
@@ -125,6 +130,42 @@ class SshTransport:
         _require("ssh")
         tty = sys.stdin.isatty()
         return subprocess.run(self.ssh_args(command, tty=tty), check=False).returncode
+
+    def lines(self, command: str) -> Iterator[str]:
+        _require("ssh")
+        proc = subprocess.Popen(
+            self.ssh_args(command),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            bufsize=1,
+        )
+        assert proc.stdout is not None  # noqa: S101 - guaranteed by stdout=PIPE
+        stopped_by_us = False
+        try:
+            yield from proc.stdout
+        finally:
+            if proc.poll() is None:
+                stopped_by_us = True
+                proc.terminate()
+            try:
+                _, stderr = proc.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                _, stderr = proc.communicate()
+        # Only reached when the output ended on its own (not when the caller stopped reading).
+        detail = (stderr or "").strip().splitlines()[-1:]
+        if proc.returncode == SSH_CONNECT_FAILED:
+            raise QtkError(
+                f"cannot reach target {self.target.name} ({self.target.host}): "
+                f"{detail[0] if detail else 'connection failed'}"
+            )
+        if proc.returncode != 0 and not stopped_by_us:
+            reason = detail[0] if detail else f"exit code {proc.returncode}"
+            raise QtkError(f"remote command failed on {self.target.name}: {reason}")
 
     def push(self, local: Path, remote: str) -> None:
         if not local.exists():

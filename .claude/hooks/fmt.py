@@ -26,8 +26,10 @@ def main() -> int:
         return 0
     run = ["uv", "run", "--quiet", "ruff"]
     subprocess.run([*run, "format", "--quiet", str(path)], cwd=root, check=False)
+    # F401 is not auto-fixed: imports added before the code that uses them must survive.
+    check = ["check", "--fix", "--unfixable", "F401", "--quiet", "--output-format", "concise"]
     result = subprocess.run(
-        [*run, "check", "--fix", "--quiet", "--output-format", "concise", str(path)],
+        [*run, *check, str(path)],
         cwd=root,
         capture_output=True,
         text=True,

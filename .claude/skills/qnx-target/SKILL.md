@@ -38,9 +38,29 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - Writable: `/tmp`, `/data`. `/var/dumps` does NOT exist.
 - Core dumps: `dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores` → cores in **`/data/var/dumper`**.
 
+- `ls -l` prints ISO dates: `-rw-r-----  1 0 30 1658880 2026-12-09 10:50 crashy.core` (fixture `ls_dumper.txt`).
+- No `uptime`; `pidin info` gives CPU, free memory and boot time. `date` is `/system/bin/date`.
+- A segfaulting program exits 139 through the shell, prints "Memory fault (core dumped)", and dumper
+  writes `/data/var/dumper/<name>.core`.
+
+## pidin and slog2info formats qtk relies on (fixtures in tests/fixtures/)
+- `pidin -F '%a|%b|%e|%U|%p|%J|%B|%h|%N|%200n'` → pid|tid|ppid|uid|prio|state|blocked|thread name|name|path.
+  Priority looks like `10r`, `0f`, `255i`; paths often lack the leading `/`. REPLY/SEND "blocked" is a pid.
+- `slog2info -f -S -t`: epoch time, `bufset.pid` (or `bufset.pid..N`), buffer (`*` marks the first line
+  of a buffer), tid, code, `SLOG2_<SEVERITY>`, message. Live mode `-w`/`-W` also prints
+  `bufset.pid  0  0  SLOG2_SHUTDOWN  -----ONLINE-----` lines with an empty buffer column (not log entries).
+- Writing slog2 from C: `slog2_register()` + `slog2f()`, link `-lslog2` (see `tests/e2e/c/slog_hello.c`).
+  A writer that exits right after `slog2f` sometimes left no entry at all; `sleep(1)` before exit fixed it.
+
 ## Gotchas found on real runs
 - ssh must not read the caller's stdin for non-interactive commands (fixed in transport: `stdin=DEVNULL`).
 - Request a tty for `qtk shell` only when stdin is a terminal.
+- Overwriting a binary that was recently executed fails (`scp: dest open ... Failure`); `rm -f` first works.
+  `qtk run` does this.
+
+## e2e tests
+`tests/e2e/` (marker `e2e`), run inside WSL with the SDK sourced; they build test programs with qcc.
+7 tests cover target check, run (exit code, args, rerun), crash + core in bugreport, push/pull, ps, live logs.
 
 ## Coverage (VERIFY on Day 3)
 - Build with `qcc -Vgcc_ntox86_64 --coverage` (VERIFY flag accepted by qcc), run with `GCOV_PREFIX`/

@@ -4,11 +4,20 @@ from __future__ import annotations
 
 import posixpath
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from qtk.errors import QtkError
+from qtk.parsers import (
+    PIDIN_FORMAT,
+    SLOG2INFO_ARGS,
+    LogEntry,
+    ThreadInfo,
+    iter_slog2,
+    parse_pidin,
+    parse_slog2,
+)
 from qtk.transport import RunResult, Transport, quote
 
 REMOTE_WORKDIR = "/tmp/qtk"  # noqa: S108 - scratch dir on the target, not the host
@@ -63,9 +72,11 @@ def run(
     if not binary.is_file():
         raise QtkError(f"no such file: {binary}")
     remote_binary = posixpath.join(options.remote_dir, binary.name)
-    prepare = transport.run(f"mkdir -p {quote(options.remote_dir)}")
+    # Remove any old copy first: on QNX 8.0, overwriting a binary that was recently run fails
+    # ("scp: dest open ... Failure"), while unlinking it and copying anew works.
+    prepare = transport.run(f"mkdir -p {quote(options.remote_dir)} && rm -f {quote(remote_binary)}")
     if prepare.returncode != 0:
-        raise QtkError(f"cannot create {options.remote_dir} on target: {prepare.stderr.strip()}")
+        raise QtkError(f"cannot prepare {options.remote_dir} on target: {prepare.stderr.strip()}")
     transport.push(binary, remote_binary)
     chmod = transport.run(f"chmod +x {quote(remote_binary)}")
     if chmod.returncode != 0:
@@ -73,3 +84,72 @@ def run(
     return transport.run(
         build_run_command(remote_binary, options), stream=stream, timeout=options.timeout
     )
+
+
+# -- ps -----------------------------------------------------------------------------------
+
+
+def ps(transport: Transport) -> list[ThreadInfo]:
+    """Every thread on the target, from pidin."""
+    result = transport.run(f"pidin -F {quote(PIDIN_FORMAT)}")
+    if result.returncode != 0:
+        raise QtkError(f"pidin failed: {result.stderr.strip() or result.returncode}")
+    threads = parse_pidin(result.stdout)
+    if not threads:
+        raise QtkError("pidin returned no threads; is this a QNX target?")
+    return threads
+
+
+# -- logs ---------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class LogFilter:
+    max_level: int = 7  # show this severity and more severe (0 = SHUTDOWN .. 7 = DEBUG2)
+    pattern: re.Pattern[str] | None = None
+    pid: int | None = None
+
+    def accepts(self, entry: LogEntry) -> bool:
+        if entry.level > self.max_level:
+            return False
+        if self.pid is not None and entry.pid != self.pid:
+            return False
+        if self.pattern is None:
+            return True
+        haystack = f"{entry.buffer_set} {entry.buffer} {entry.message}"
+        return self.pattern.search(haystack) is not None
+
+
+def slog2info_command(
+    *, buffers: Sequence[str] = (), follow: bool = False, history: bool = True
+) -> str:
+    args = ["slog2info", *SLOG2INFO_ARGS]
+    if follow:
+        args.append("-w" if history else "-W")
+    for name in buffers:
+        args += ["-b", name]
+    return quote(*args)
+
+
+def logs(
+    transport: Transport, log_filter: LogFilter, *, buffers: Sequence[str] = ()
+) -> list[LogEntry]:
+    """A snapshot of the system log."""
+    result = transport.run(slog2info_command(buffers=buffers))
+    if result.returncode != 0:
+        raise QtkError(f"slog2info failed: {result.stderr.strip() or result.returncode}")
+    return [e for e in parse_slog2(result.stdout) if log_filter.accepts(e)]
+
+
+def follow_logs(
+    transport: Transport,
+    log_filter: LogFilter,
+    *,
+    buffers: Sequence[str] = (),
+    history: bool = False,
+) -> Iterator[LogEntry]:
+    """Live log entries as they are written (slog2info -w/-W)."""
+    command = slog2info_command(buffers=buffers, follow=True, history=history)
+    for entry in iter_slog2(transport.lines(command), merge=False):
+        if log_filter.accepts(entry):
+            yield entry

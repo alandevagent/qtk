@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import sys
+import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from qtk import __version__, device
+from qtk import __version__, bugreport, device, parsers
 from qtk.errors import QtkError
 from qtk.target import Target, TargetStore
 from qtk.transport import SshTransport, Transport
@@ -128,6 +131,165 @@ def cmd_run(args: argparse.Namespace, store: TargetStore, make: TransportFactory
     return result.returncode
 
 
+# -- ps -------------------------------------------------------------------------
+
+
+def cmd_ps(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    every = device.ps(make(store.resolve(args.target)))
+    threads = every
+    if args.name:
+        needle = args.name.lower()
+        threads = [t for t in every if needle in t.name.lower() or needle in t.path.lower()]
+    if args.blocked:
+        # Server names come from all processes, not only those matching the name filter.
+        return _print_blocked(args, threads, {t.pid: t.name for t in every})
+    if args.threads:
+        if args.json:
+            _emit(args, [t.to_dict() for t in threads], "")
+            return 0
+        print(
+            f"{'PID':>8} {'TID':>4} {'PRIO':>5} {'STATE':<12} {'BLOCKED':<14} {'THREAD':<20} NAME"
+        )
+        for t in threads:
+            prio = f"{t.priority}{t.policy[0].lower()}"
+            print(
+                f"{t.pid:>8} {t.tid:>4} {prio:>5} {t.state:<12} {t.blocked_on[:14]:<14} "
+                f"{t.thread_name[:20]:<20} {t.name}"
+            )
+        return 0
+    procs = parsers.group_processes(threads)
+    if args.json:
+        _emit(args, [p.to_dict() for p in procs], "")
+        return 0
+    print(f"{'PID':>8} {'PPID':>8} {'UID':>5} {'THR':>4}  {'STATES':<28} PATH")
+    for p in procs:
+        states = ",".join(f"{s}:{n}" if n > 1 else s for s, n in sorted(p.states.items()))
+        print(f"{p.pid:>8} {p.ppid:>8} {p.uid:>5} {len(p.threads):>4}  {states[:28]:<28} {p.path}")
+    return 0
+
+
+def _print_blocked(
+    args: argparse.Namespace, threads: list[parsers.ThreadInfo], names: dict[int, str]
+) -> int:
+    """Threads waiting on another process through QNX message passing (SEND/REPLY)."""
+    rows = []
+    for t in threads:
+        server = t.blocked_on_pid
+        if server is None:
+            continue
+        rows.append(
+            {
+                "pid": t.pid,
+                "tid": t.tid,
+                "name": t.name,
+                "state": t.state,
+                "server_pid": server,
+                "server_name": names.get(server, "?"),
+            }
+        )
+    if args.json:
+        _emit(args, rows, "")
+        return 0
+    if not rows:
+        print("no threads are SEND- or REPLY-blocked")
+        return 0
+    for r in rows:
+        waits = "waiting for a reply from" if r["state"] == "REPLY" else "sending to"
+        print(
+            f"{r['name']} ({r['pid']}/{r['tid']}) {r['state']}: {waits} "
+            f"{r['server_name']} ({r['server_pid']})"
+        )
+    return 0
+
+
+# -- logs -----------------------------------------------------------------------
+
+_COLORS = {0: "\033[1;41m", 1: "\033[1;31m", 2: "\033[31m", 3: "\033[33m", 4: "\033[36m"}
+_DIM, _RESET = "\033[2m", "\033[0m"
+
+
+def _use_color() -> bool:
+    return sys.stdout.isatty() and "NO_COLOR" not in os.environ
+
+
+def format_log(entry: parsers.LogEntry, *, color: bool) -> str:
+    stamp = time.strftime("%b %d %H:%M:%S", time.localtime(entry.time))
+    millis = f"{entry.time % 1:.3f}"[1:]
+    source = f"{entry.buffer_set}[{entry.pid}]" if entry.pid is not None else entry.buffer_set
+    sev = entry.severity[:4]
+    line = f"{stamp}{millis} {sev:<4} {source} {entry.buffer}: {entry.message}"
+    if not color:
+        return line
+    tint = _COLORS.get(entry.level, _DIM if entry.level >= 6 else "")
+    return f"{tint}{line}{_RESET}" if tint else line
+
+
+def _non_negative(value: str) -> int:
+    number = int(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError(f"must be 0 or more, got {number}")
+    return number
+
+
+def cmd_logs(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    if args.follow and args.tail is not None:
+        raise QtkError("--tail cannot be combined with --follow")
+    try:
+        max_level = parsers.severity_level(args.level)
+        pattern = re.compile(args.grep, re.IGNORECASE) if args.grep else None
+    except (ValueError, re.error) as exc:
+        raise QtkError(str(exc)) from None
+    log_filter = device.LogFilter(max_level=max_level, pattern=pattern, pid=args.pid)
+    transport = make(store.resolve(args.target))
+    color = _use_color() and not args.json
+    if args.follow:
+        for entry in device.follow_logs(
+            transport, log_filter, buffers=args.buffer or (), history=args.history
+        ):
+            print(json.dumps(entry.to_dict()) if args.json else format_log(entry, color=color))
+            sys.stdout.flush()
+        return 0
+    entries = device.logs(transport, log_filter, buffers=args.buffer or ())
+    if args.tail is not None:
+        entries = entries[len(entries) - args.tail :] if args.tail else []
+    if args.json:
+        _emit(args, [e.to_dict() for e in entries], "")
+    else:
+        for entry in entries:
+            print(format_log(entry, color=color))
+    return 0
+
+
+# -- bugreport ------------------------------------------------------------------
+
+
+def cmd_bugreport(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    target = store.resolve(args.target)
+    out = Path(args.output or f"bugreport-{target.name}-{time.strftime('%Y%m%d-%H%M%S')}.zip")
+    quiet = args.json
+
+    def progress(message: str) -> None:
+        if not quiet:
+            print(message, file=sys.stderr)
+
+    report = bugreport.collect(
+        make(target),
+        out,
+        include_cores=not args.no_cores,
+        max_core_bytes=args.max_core_mb * 1024 * 1024,
+        progress=progress,
+    )
+    failed = [c for c in report.commands if c["exit_code"] != 0]
+    lines = [f"wrote {out}"]
+    lines.append(f"  {len(report.commands) - len(failed)}/{len(report.commands)} commands ok")
+    if report.dump_dir:
+        lines.append(f"  core dumps in {report.dump_dir}: {len(report.cores)} included")
+    if report.skipped_cores:
+        lines.append(f"  skipped: {', '.join(report.skipped_cores)}")
+    _emit(args, report.to_dict(), "\n".join(lines))
+    return 0
+
+
 # -- parser ---------------------------------------------------------------------
 
 
@@ -188,6 +350,37 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--timeout", type=float, help="seconds before giving up")
     run.set_defaults(func=cmd_run)
 
+    ps = sub.add_parser("ps", parents=[common], help="processes and threads (pidin)")
+    ps.add_argument("name", nargs="?", help="only processes whose name or path contains this")
+    view = ps.add_mutually_exclusive_group()
+    view.add_argument("--threads", action="store_true", help="one row per thread")
+    view.add_argument(
+        "--blocked", action="store_true", help="who waits on whom (SEND/REPLY message passing)"
+    )
+    ps.set_defaults(func=cmd_ps)
+
+    logs = sub.add_parser("logs", parents=[common], help="system log (slog2info)")
+    logs.add_argument("-f", "--follow", action="store_true", help="stream new log entries")
+    logs.add_argument(
+        "--history", action="store_true", help="with --follow, print older entries first"
+    )
+    logs.add_argument(
+        "-l", "--level", default="debug2", help="show this severity and worse (e.g. warning)"
+    )
+    logs.add_argument("-g", "--grep", help="regex on buffer names and message (case-insensitive)")
+    logs.add_argument("-b", "--buffer", action="append", help="only this buffer set (repeatable)")
+    logs.add_argument("-p", "--pid", type=int, help="only entries from this process id")
+    logs.add_argument(
+        "-n", "--tail", type=_non_negative, help="only the last N entries (not with --follow)"
+    )
+    logs.set_defaults(func=cmd_logs)
+
+    bug = sub.add_parser("bugreport", parents=[common], help="collect target state into a zip")
+    bug.add_argument("-o", "--output", help="zip file (default: bugreport-<target>-<time>.zip)")
+    bug.add_argument("--no-cores", action="store_true", help="don't copy core dumps")
+    bug.add_argument("--max-core-mb", type=int, default=64, help="skip core files larger than this")
+    bug.set_defaults(func=cmd_bugreport)
+
     return parser
 
 
@@ -205,3 +398,8 @@ def main(
         return 1
     except KeyboardInterrupt:
         return 130
+    except BrokenPipeError:
+        # Output went to a pipe that closed early (`qtk logs | head`): stop quietly.
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, sys.stdout.fileno())
+        return 0

@@ -18,6 +18,8 @@ def test_run_pushes_chmods_runs_and_cleans_up(tmp_path: Path) -> None:
 
     kinds = [c[0] for c in fake.calls]
     assert kinds == ["run", "push", "run", "run"]
+    # The old copy is removed before pushing: QNX refuses to overwrite a recently-run binary.
+    assert fake.calls[0][1] == "mkdir -p /tmp/qtk && rm -f /tmp/qtk/hello"
     assert fake.calls[1] == ("push", str(binary), "/tmp/qtk/hello")
     final = fake.calls[3][1]
     assert final.startswith("cd /tmp/qtk && /tmp/qtk/hello 'a b'")
