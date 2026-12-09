@@ -287,9 +287,21 @@ def _run_gcovr(args: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(args, capture_output=True, text=True, check=False)
 
 
-def find_gcov(explicit: str | None) -> str:
-    """The SDK gcov: --gcov, else on PATH, else in $QNX_HOST (set by qnxsdp-env.sh)."""
-    return sdk.find_tool(DEFAULT_GCOV, explicit, option="--gcov")
+def find_gcov(explicit: str | None, build_dir: Path | None = None) -> str:
+    """The SDK gcov: --gcov, else on PATH, else in $QNX_HOST (set by qnxsdp-env.sh).
+
+    The gcov must match the target CPU (ntox86_64-gcov, ntoaarch64-gcov); it is chosen from
+    the first object file under build_dir, and x86_64 when there is none to read.
+    """
+    name = DEFAULT_GCOV
+    if build_dir is not None:
+        for obj in sorted(build_dir.rglob("*.o")):
+            try:
+                name = sdk.tool_name("gcov", obj)
+            except QtkError:
+                continue
+            break
+    return sdk.find_tool(name, explicit, option="--gcov")
 
 
 def gcovr_args(options: ReportOptions, gcov: str, summary_json: Path) -> list[str]:
@@ -310,7 +322,7 @@ def report(options: ReportOptions, *, runner: Runner = _run_gcovr) -> Summary:
         raise QtkError(f"no such directory: {options.build_dir}")
     if not any(options.build_dir.rglob("*.gcda")):
         raise QtkError(f"no .gcda files under {options.build_dir}; run `qtk cov run` first")
-    gcov = find_gcov(options.gcov)
+    gcov = find_gcov(options.gcov, options.build_dir)
     if options.html is not None:
         options.html.mkdir(parents=True, exist_ok=True)
     if options.cobertura is not None:

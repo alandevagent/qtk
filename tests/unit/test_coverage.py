@@ -281,3 +281,26 @@ def test_cli_cov_run_returns_program_exit_code(
     code = main(["cov", "run", str(binary)], store=store, transport_factory=lambda _t: fake)
     assert code == 3  # a failing test still reports, and fails the CI step
     assert "1 .gcda file(s) updated" in capsys.readouterr().err
+
+
+def _elf_object(path: Path, machine: int) -> None:
+    header = bytearray(64)
+    header[:4] = b"\x7fELF"
+    header[18:20] = machine.to_bytes(2, "little")
+    path.write_bytes(bytes(header))
+
+
+@pytest.mark.parametrize(("machine", "gcov"), [(62, "ntox86_64-gcov"), (183, "ntoaarch64-gcov")])
+def test_find_gcov_matches_the_objects_cpu(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, machine: int, gcov: str
+) -> None:
+    build = tmp_path / "build"
+    (build / "sub").mkdir(parents=True)
+    (build / "sub" / "a.o").write_text("not an ELF file")
+    _elf_object(build / "sub" / "b.o", machine)
+    tool = tmp_path / "usr" / "bin" / gcov
+    tool.parent.mkdir(parents=True)
+    tool.write_text("")
+    monkeypatch.setenv("PATH", "")
+    monkeypatch.setenv("QNX_HOST", str(tmp_path))
+    assert coverage.find_gcov(None, build) == str(tool)
