@@ -55,6 +55,21 @@ def quote(*parts: str) -> str:
     return " ".join(shlex.quote(p) for p in parts)
 
 
+def stop_with_session(command: str) -> str:
+    """Wrap a long-running target command so it ends when the ssh session ends.
+
+    Without a tty the target gets no hangup when the client disappears, and a quiet
+    `slog2info -w` would never write again to notice. The wrapper watches the session's
+    stdin from a background job and kills the command when it closes; the command's own
+    exit code is kept. Verified on QNX 8.0 (ksh), including `kill -9` of the client.
+    """
+    return (
+        f"exec 3<&0; {{ {command}; }} & p=$!; "
+        "{ read x <&3; kill $p 2>/dev/null; } & w=$!; "
+        "wait $p; rc=$?; kill $w 2>/dev/null; exit $rc"
+    )
+
+
 class SshTransport:
     """Runs commands and copies files with the host's OpenSSH client."""
 
@@ -172,9 +187,11 @@ class SshTransport:
 
     def lines(self, command: str) -> Iterator[str]:
         _require("ssh")
+        # stdin stays open and unused: when ssh goes away for any reason (Ctrl-C, kill -9,
+        # a dropped link) the target sees it closed and stops the command.
         proc = subprocess.Popen(
-            self.ssh_args(command),
-            stdin=subprocess.DEVNULL,
+            self.ssh_args(stop_with_session(command)),
+            stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,

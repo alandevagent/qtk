@@ -5,7 +5,7 @@ import pytest
 
 from qtk.errors import QtkError
 from qtk.target import Target
-from qtk.transport import SshTransport, quote
+from qtk.transport import SshTransport, quote, stop_with_session
 
 
 def make(**kw: object) -> SshTransport:
@@ -66,3 +66,10 @@ def test_unreachable_target_is_a_user_error(monkeypatch: pytest.MonkeyPatch) -> 
 
 def test_quote_protects_spaces_and_shell_characters() -> None:
     assert quote("a b", "$(x)", "ok") == "'a b' '$(x)' ok"
+
+
+def test_stop_with_session_keeps_exit_code_and_kills_on_hangup() -> None:
+    wrapped = stop_with_session("slog2info -w")
+    assert wrapped.startswith("exec 3<&0; { slog2info -w; } & p=$!;")
+    assert "read x <&3; kill $p" in wrapped
+    assert wrapped.endswith("exit $rc")
