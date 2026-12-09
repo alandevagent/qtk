@@ -1,5 +1,25 @@
 
 # Build the example twice: plain, and instrumented for coverage (qcc, x86_64)
+overflow.c: In function 'read_after_free':
+overflow.c:19:18: warning: pointer 'buffer' used after 'free' [-Wuse-after-free]
+   19 |     return buffer[0];
+      |            ~~~~~~^~~
+overflow.c:18:5: note: call to 'free' here
+   18 |     free(buffer);
+      |     ^~~~~~~~~~~~
+overflow.c: In function 'read_after_free':
+overflow.c:19:18: warning: pointer 'buffer' used after 'free' [-Wuse-after-free]
+   19 |     return buffer[0];
+      |            ~~~~~~^~~
+overflow.c:18:5: note: call to 'free' here
+   18 |     free(buffer);
+      |     ^~~~~~~~~~~~
+overflow.c:19:18: warning: pointer 'buffer' may be used after 'free' [-Wuse-after-free]
+   19 |     return buffer[0];
+      |            ~~~~~~^~~
+overflow.c:18:5: note: call to 'free' here
+   18 |     free(buffer);
+      |     ^~~~~~~~~~~~
 
 # Device commands
 
@@ -14,22 +34,20 @@ $ qtk run build-plain/test_ringbuf --quick
 $ qtk ps sshd
      PID     PPID   UID  THR  STATES                       PATH
   249870        1     0    1  SIGWAITINFO                  /system/bin/sshd
-29745154   249870     0    1  SIGWAITINFO                  /system/bin/sshd-session
-29757458 29745154     0    1  SIGWAITINFO                  /system/bin/sshd-session
-30584852   249870     0    1  SIGWAITINFO                  /system/bin/sshd-session
-30597141 30584852     0    1  RUNNING                      /system/bin/sshd-session
+33492994   249870     0    1  SIGWAITINFO                  /system/bin/sshd-session
+33505298 33492994     0    1  SIGWAITINFO                  /system/bin/sshd-session
 [exit 0]
 
 $ qtk ps --blocked
 ksh (57351/1) REPLY: waiting for a reply from devc-ser8250 (49157)
-pidin (30638105/1) REPLY: waiting for a reply from procnto-smp-instr (1)
+pidin (33546263/1) REPLY: waiting for a reply from procnto-smp-instr (1)
 [exit 0]
 
 $ qtk run build-plain/slog_hello 'hello from the qtk demo'
 [exit 0]
 
 $ qtk logs --buffer qtk_test --tail 1
-Dec 09 14:49:35.244 WARN qtk_test[30793753] main: hello from the qtk demo
+Dec 09 16:33:01.759 WARN qtk_test[33701911] main: hello from the qtk demo
 [exit 0]
 
 $ qtk bugreport --no-cores -o /tmp/qtk-demo-bugreport.zip
@@ -90,3 +108,73 @@ HTML report: build/coverage/index.html
 [exit 0]
 
 # HTML report: examples/ringbuf/build/coverage/index.html
+
+# Tests on the target: GoogleTest results, a crash with its backtrace, a hang stopped after 5 s
+
+$ qtk test --timeout 5 --junit build-plain/junit.xml build-plain/gtest_ringbuf ../buggy/build/crashy build-plain/hang
+running gtest_ringbuf ...
+running crashy ...
+running hang ...
+PASS  gtest_ringbuf  [gtest]  4 tests, 0 failed, 0 skipped  (0.6s)
+FAIL  crashy  [plain]  1 test, 1 failed, 0 skipped  (0.5s)
+  x crashy.crashy: killed by SIGSEGV (exit code 139)
+      Program terminated with signal SIGSEGV, Segmentation fault.
+      #0  0x0000003c365e37cd in parse_header (packet=0x0) at crashy.c:8
+      #1  0x0000003c365e37f2 in handle_packet (packet=0x0) at crashy.c:12
+      #2  0x0000003c365e384e in main (argc=1, argv=0x4b12d13c58) at crashy.c:20
+      
+      handling packet
+FAIL  hang  [plain]  1 test, 1 failed, 0 skipped  (5.4s)
+  x hang.hang: timed out after 5s
+      hanging
+
+FAILED: 6 tests, 2 failed, 0 skipped, in 3 binaries; JUnit report: build-plain/junit.xml
+[exit 1]
+
+# Memory leaks with QNX's librcheck, stacks resolved on the host
+
+$ qtk memcheck --fail-on-leak ../buggy/build/leaky
+sensor-0
+sensor-1
+sensor-2
+
+== librcheck: leaky exited with 0
+32 bytes in 1 block
+  at make_label (/mnt/d/Projects/QNX/examples/buggy/leaky.c:9)
+  at main (/mnt/d/Projects/QNX/examples/buggy/leaky.c:19)
+  at _start (/builds/workspace/qnxos_be-800/code/lib/c/startup/x86_64/crt1.S:92)
+1 leak, 32 bytes
+[exit 1]
+
+$ qtk memcheck --fail-on-leak build-plain/test_ringbuf
+32 checks, 0 failed
+
+== librcheck: test_ringbuf exited with 0
+no leaks
+[exit 0]
+
+# AddressSanitizer and UBSan on QNX (runtimes copied over, ASLR off for ASan)
+
+$ qtk sanitize ../buggy/build-san/overflow -- uaf
+
+AddressSanitizer: heap-use-after-free
+  at read_after_free (/mnt/d/Projects/QNX/examples/buggy/overflow.c:19)
+  at main (/mnt/d/Projects/QNX/examples/buggy/overflow.c:37)
+  at _start (/builds/workspace/qnxos_be-800/code/lib/c/startup/x86_64/crt1.S:90)
+
+1 finding; full reports with --json or --junit
+[exit 1]
+
+$ qtk sanitize ../buggy/build-san/overflow -- signed
+-2147483648
+done
+
+UndefinedBehaviorSanitizer: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int' at overflow.c:30:18
+  at add_one (/mnt/d/Projects/QNX/examples/buggy/overflow.c:30)
+  at main (/mnt/d/Projects/QNX/examples/buggy/overflow.c:41)
+  at _start (/builds/workspace/qnxos_be-800/code/lib/c/startup/x86_64/crt1.S:90)
+
+1 finding; full reports with --json or --junit
+[exit 1]
+
+# JUnit report for CI: examples/ringbuf/build-plain/junit.xml

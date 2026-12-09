@@ -3,6 +3,38 @@
 All notable changes to qtk. The format follows [Keep a Changelog](https://keepachangelog.com/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-09
+
+Quality gates for code running on QNX. Every feature below was checked against QNX 8.0.0 x86_64
+in QEMU first, and the facts it relies on are recorded in `.claude/skills/qnx-target/SKILL.md`.
+
+### Added
+- `qtk test`: run test binaries on the target with an on-target timeout; read GoogleTest,
+  Catch2 and CppUTest JUnit reports (or use exit codes); attach a gdb backtrace when a test
+  binary crashes; one merged JUnit report with `--junit`; exit 1 on any failure.
+- `qtk memcheck`: run a program under QNX's librcheck and report leaks grouped by allocating
+  stack, resolved to function and file:line; `--fail-on-leak` and `--junit` for CI.
+- `qtk sanitize`: run an ASan/UBSan build on the target (runtimes copied from the SDK, ASLR
+  off via `on -ad`) and report findings with source lines.
+- `qtk backtrace CORE BINARY`, and `qtk bugreport --binary/--symbols`, which adds a
+  `.backtrace.txt` next to each core.
+- `qtk forward` / `qtk reverse`: ssh -L / -R tunnels in the foreground.
+- `scripts/ci-gate.sh` (tests, coverage, leaks, sanitizers in one gate) and the
+  `.github/workflows/qnx-gate.yml` workflow for a self-hosted runner.
+- `scripts/fetch-test-frameworks.sh`: pinned GoogleTest and Catch2, GoogleTest built with q++.
+- `examples/buggy` (a crash, a leak, memory errors); `examples/ringbuf` gains GoogleTest
+  (`make GTEST=1`) and sanitizer (`make SAN=1`) builds.
+- README: how to use `qtk run` as a cargo runner for Rust (not verified with a Rust toolchain).
+
+### Changed
+- `scripts/qnxvm.sh` builds new VMs with 4 GB of RAM (AddressSanitizer needs at least 3 GB).
+
+### Security
+- JUnit reports and tool output from the target are size-capped; XML with a DOCTYPE or ENTITY
+  is refused, and reports are rebuilt rather than passed through.
+- gdb reads cores with `-nx` and auto-load off; forwarded hosts and ports are validated so they
+  can never become ssh options.
+
 ## [0.1.0] - 2026-12-09
 
 First release, for the QNX Global Hackathon (Developer Tooling & Host Tools).
@@ -32,4 +64,5 @@ Verified against QNX 8.0.0 x86_64 in QEMU, built with QNX SDP 8.0 (`qcc -Vgcc_nt
 - Core file names from the target are only copied when they are plain names.
 - Target host and user names that ssh would read as options are refused.
 
+[0.2.0]: https://github.com/OWNER/qtk/releases/tag/v0.2.0
 [0.1.0]: https://github.com/OWNER/qtk/releases/tag/v0.1.0

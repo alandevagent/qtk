@@ -1,13 +1,14 @@
-# Demo video script — qtk (target: 2:40, hard limit 3:00)
+# Demo video script — qtk (target: 2:50, hard limit 3:00)
 
 **Setup before recording**
-- VM running: `scripts/qnxvm.sh start`.
+- VM running: `scripts/qnxvm.sh start` (4 GB RAM, needed for AddressSanitizer).
 - One WSL terminal at the repo root with `source ~/qnx800/qnxsdp-env.sh` already done.
 - Font 18 pt or larger, dark theme, window about 110 × 30.
-- Run `scripts/demo.sh` once beforehand: it builds `build-plain/` (test, slog_hello) and
-  `build/` (coverage). Then `cd examples/ringbuf`, where every command below runs.
+- Run `scripts/demo.sh` once beforehand: it builds `build-plain/` (tests, GoogleTest, slog_hello,
+  hang), `build/` (coverage) and `../buggy/build*` (crash, leak, sanitizers). Then
+  `cd examples/ringbuf`, where every command below runs.
 - Record with the Windows Snipping Tool (screen recording) or OBS.
-- Commands are shown in `code`; what you say is in quotes.
+- Commands are shown in `code`; what you say is in quotes. Cut the pauses while commands run.
 
 Every number shown is about our own example code. Don't show or comment on QNX's own
 performance.
@@ -17,71 +18,70 @@ performance.
 ### 0:00–0:15 — Hook
 **Screen:** README title in the browser, or the terminal with `qtk --help`.
 
-"If you develop for QNX, you live in `scp`, `ssh`, `pidin` and `slog2info`. And measuring code
-coverage of code running *on* the target is hard. qtk is one host command that does all of it
-over SSH."
+"If you develop for QNX, you live in `scp`, `ssh`, `pidin` and `slog2info`, and the checks your
+CI runs on Linux — tests, coverage, leak checks, sanitizers — are hard to run on the target. qtk
+is one host command that does all of it over SSH."
 
-### 0:15–0:35 — Target and run
+### 0:15–0:30 — Target and run
 ```
 qtk target check
 qtk run build-plain/test_ringbuf --quick ; echo "exit $?"
 ```
 "qtk copies the binary to the QNX 8.0 target, runs it, and exits with the program's own exit
-code, so it drops straight into scripts and CI."
+code, so it drops straight into scripts."
 
-### 0:35–1:00 — QNX message passing
+### 0:30–0:45 — QNX message passing
 ```
-qtk ps sshd
 qtk ps --blocked
 ```
-"`ps` groups `pidin` threads into processes. `--blocked` is QNX-specific: it turns SEND and REPLY
-states into who-is-waiting-on-whom. Here the shell is waiting for a reply from the serial
-driver."
+"`--blocked` is QNX-specific: it turns SEND and REPLY states into who-is-waiting-on-whom. Here
+the shell is waiting for a reply from the serial driver. There's also live slog2 logs and a
+one-zip bug report."
 
-### 1:00–1:20 — Logs
-Split the screen. On the right:
+### 0:45–1:25 — Coverage gate
 ```
-qtk logs -f --buffer qtk_test
-```
-On the left:
-```
-qtk run build-plain/slog_hello "hello from the demo"
-```
-"The slog2 system log, parsed and followed live. Filter by severity, regex, buffer or process,
-or add `--json`."
-
-### 1:20–1:35 — Bug report
-```
-qtk bugreport -o report.zip
-```
-"One zip with processes, logs, system info, and the core files that `dumper` wrote. qtk reads
-dumper's own command line to find them."
-
-### 1:35–2:25 — Coverage (the main part)
-```
-make COVERAGE=1
 qtk cov run --reset build/test_ringbuf --quick
 qtk cov report --build-dir build --exclude '.*test_.*' --fail-under 90 ; echo "exit $?"
-```
-"Coverage on QNX has two snags. `qcc` rejects `--coverage`, and the program tries to write its
-data to my build folder, which doesn't exist on the target. `qtk cov run` reads those paths out
-of the binary, points QNX's gcov runtime at `/tmp`, and brings the data home.
-
-With only the quick tests we're at 75%, and the gate fails with exit 1."
-
-```
 qtk cov run build/test_ringbuf
 qtk cov report --build-dir build --exclude '.*test_.*' --fail-under 90 --html build/coverage
 ```
-"Run the full suite. The counts add up on the target, we're at 96%, and the gate passes."
+"Coverage on QNX: `qcc` rejects `--coverage`, and the program tries to write its data to my build
+folder, which doesn't exist on the target. qtk points QNX's gcov runtime at `/tmp` and brings the
+data home. Quick tests: 75%, the gate fails. Full suite: the counts add up on the target, 96%,
+it passes."
 
-**Screen:** open `build/coverage/index.html` and scroll to a red (not covered) line.
+### 1:25–2:00 — Tests, a crash, a hang
+```
+qtk test --timeout 5 --junit build-plain/junit.xml build-plain/gtest_ringbuf ../buggy/build/crashy build-plain/hang
+```
+"`qtk test` runs GoogleTest, Catch2, CppUTest or plain programs on the target and writes one JUnit
+report. This one crashed: qtk found the core QNX's dumper wrote, ran the SDK's gdb on it, and the
+failure says `parse_header` at `crashy.c` line 8. This one hung: the target's own `timeout`
+stopped it after five seconds, and the rest still ran."
 
-### 2:25–2:40 — Close
-**Screen:** README "Why this is QNX-specific", then the repo page.
+### 2:00–2:20 — Leaks with librcheck
+```
+qtk memcheck --fail-on-leak ../buggy/build/leaky
+```
+"QNX ships a leak checker, librcheck, but only documents it through the IDE. `qtk memcheck` runs
+it from the command line: 32 bytes leaked, allocated in `make_label`, `leaky.c` line 9."
 
-"qtk is open source under Apache-2.0. It has unit tests in CI, end-to-end tests against a real
-QNX 8.0 target, and a codelab. Links are in the description."
+### 2:20–2:35 — AddressSanitizer on QNX
+```
+qtk sanitize ../buggy/build-san/overflow -- uaf
+```
+"ASan on QNX needs runtimes the target doesn't have, ASLR off and 3 GB of RAM. qtk handles all
+three: here's a use-after-free, with its source line."
+
+### 2:35–2:50 — CI, close
+```
+cd ../.. && scripts/ci-gate.sh
+```
+**Screen:** the summary table (four gates pass), then the README "Why this is QNX-specific".
+
+"All four gates in one script, with JUnit and Cobertura for CI, and a GitHub workflow for a
+self-hosted runner. qtk is open source under Apache-2.0, tested end to end against a real QNX 8.0
+target, with a codelab. Links are in the description."
 
 ---
 

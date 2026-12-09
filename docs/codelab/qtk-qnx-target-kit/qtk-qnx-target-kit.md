@@ -1,6 +1,6 @@
 id: qtk-qnx-target-kit
-title: Run, Debug and Measure Code Coverage on a QNX Target with qtk
-summary: Use qtk, a host-side command-line tool, to run programs on a QNX 8.0 target, read its logs and processes, collect a bug report, and measure the code coverage of your C code while it runs on QNX, with a threshold for CI.
+title: Run, Test, Debug and Measure Your Code on a QNX Target with qtk
+summary: Use qtk, a host-side command-line tool, to run programs on a QNX 8.0 target, read its logs and processes, collect a bug report, and gate your C/C++ code in CI while it runs on QNX: unit tests with JUnit output and crash backtraces, code coverage, memory leaks with librcheck, and AddressSanitizer.
 categories: Developer Tools
 tags: intermediate
 platforms: QNX 8.0 on QEMU (x86_64)
@@ -9,7 +9,7 @@ status: published
 authors: alanahmet
 feedback_link: https://github.com/qnx/codelabs/issues
 
-# Run, Debug and Measure Code Coverage on a QNX Target with qtk
+# Run, Test, Debug and Measure Your Code on a QNX Target with qtk
 
 ## Overview
 Duration: 2:00
@@ -26,12 +26,15 @@ will use it on a QNX 8.0 target to:
 - write to and follow the QNX system log (slog2),
 - collect a bug report that includes a core dump,
 - measure the line coverage of a small C library **while it runs on QNX**, and fail a build when
-  coverage drops below a threshold.
+  coverage drops below a threshold,
+- run unit tests on the target with a JUnit report, and get a backtrace when one crashes,
+- find memory leaks with QNX's own librcheck, and memory errors with AddressSanitizer.
 
 ### What you'll need
 
 - A Linux host or WSL 2 on Windows (Ubuntu 24.04 was used for this codelab).
-- **QNX SDP 8.0** installed (free for non-commercial use), giving you `qcc` and `ntox86_64-gcov`.
+- **QNX SDP 8.0** installed (free for non-commercial use), giving you `qcc`, `ntox86_64-gcov`,
+  `ntox86_64-gdb` and `ntox86_64-addr2line`.
 - A **QNX 8.0 target** you can reach with key-based SSH as `root`. This codelab used an x86_64
   QEMU image built with `mkqnximage`; the next step shows one way to get one.
 - Python 3.11 or newer, and [uv](https://docs.astral.sh/uv/) (or pip).
@@ -46,6 +49,8 @@ If you already have a QNX 8.0 target with SSH access, skip to the next step.
 The qtk repository includes `scripts/qnxvm.sh`, which uses the SDK's `mkqnximage` to build a
 headless x86_64 image, boots it in QEMU (with KVM) as a systemd service, and adds an SSH alias
 called `qnxvm`. It expects libvirt's `default` network (bridge `virbr0`) to be available.
+The VM gets 4 GB of RAM (`QNX_VM_RAM` changes it), because AddressSanitizer, used near the end of
+this codelab, needs at least 3 GB on QNX.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
@@ -252,6 +257,16 @@ The zip contains `system/`, `processes/` (raw `pidin` output plus `processes.jso
 (raw `slog2info` plus `slog2info.json`), `cores/crashy.core` and a `manifest.json`. Use
 `--no-cores` to leave core files out, or `--max-core-mb` to limit their size.
 
+Give it the binary that crashed (built with `-g`) and the zip also gets a readable stack,
+`cores/crashy.core.backtrace.txt`, made on your host by the SDK's `ntox86_64-gdb`:
+
+```bash
+qtk bugreport -o report.zip --binary build-plain/crashy
+```
+
+`--symbols DIR` does the same for every binary in a folder, and `qtk backtrace CORE BINARY` reads
+a single core you already have.
+
 ---
 
 ## Build with coverage
@@ -343,11 +358,152 @@ Open `build/coverage/index.html` to see each line of `ringbuf.c` marked as run o
 
 ---
 
+## Run unit tests on the target
+Duration: 5:00
+
+`qtk test` copies each test binary to the target, runs it there with a time limit enforced by the
+target itself, and collects the results into one JUnit XML report that CI systems can show.
+It recognises GoogleTest, Catch2 and CppUTest programs and asks them for their own JUnit report;
+any other program counts as one test that passes when it exits 0.
+
+The repository has a GoogleTest version of the ring buffer tests. GoogleTest is not part of the
+SDK, so fetch and build it for QNX first (no cmake needed), then build the tests:
+
+```bash
+bash scripts/fetch-test-frameworks.sh          # pinned GoogleTest + Catch2 into ~/.cache/qtk
+make -C examples/ringbuf BUILD=build-plain GTEST=1
+```
+
+On QNX, GoogleTest programs need `-lregex` (the POSIX regex functions live in their own library);
+the Makefile adds it. Now add two programs that go wrong: `examples/buggy/crashy` dereferences
+a NULL pointer two calls deep, and `hang` never ends.
+
+```bash
+make -C examples/buggy
+qcc -Vgcc_ntox86_64 -g -o examples/ringbuf/build-plain/hang tests/e2e/c/hang.c
+cd examples/ringbuf
+qtk test --timeout 5 --junit build-plain/junit.xml build-plain/gtest_ringbuf ../buggy/build/crashy build-plain/hang
+```
+
+```text
+PASS  gtest_ringbuf  [gtest]  4 tests, 0 failed, 0 skipped  (0.6s)
+FAIL  crashy  [plain]  1 test, 1 failed, 0 skipped  (0.5s)
+  x crashy.crashy: killed by SIGSEGV (exit code 139)
+      Program terminated with signal SIGSEGV, Segmentation fault.
+      #0  0x0000003c365e37cd in parse_header (packet=0x0) at crashy.c:8
+      #1  0x0000003c365e37f2 in handle_packet (packet=0x0) at crashy.c:12
+      #2  0x0000003c365e384e in main (argc=1, argv=0x4b12d13c58) at crashy.c:20
+
+      handling packet
+FAIL  hang  [plain]  1 test, 1 failed, 0 skipped  (5.4s)
+  x hang.hang: timed out after 5s
+      hanging
+
+FAILED: 6 tests, 2 failed, 0 skipped, in 3 binaries; JUnit report: build-plain/junit.xml
+```
+
+A few things happened on the target:
+
+- the crash made QNX's `dumper` write a core; qtk fetched that core, ran the SDK's gdb on it on
+  your host, and put the stack into the failure, so the report says *where* it crashed;
+- `hang` was stopped by the target's `timeout` after 5 seconds (it is gone from `qtk ps`), and
+  the next binary still ran;
+- the command exited with 1, which fails a CI step.
+
+Arguments after `--` go to every test binary, e.g. `-- --gtest_filter='RingBuf.*'`.
+
+---
+
+## Find memory leaks with librcheck
+Duration: 4:00
+
+QNX ships a memory-analysis library, `librcheck`, which the Momentics IDE uses. `qtk memcheck`
+uses it from the command line: it preloads the library, collects its report, groups the leaks by
+where they were allocated and turns the addresses into functions and lines with the SDK's
+`addr2line`. `examples/buggy/leaky` forgets to free one label:
+
+```bash
+qtk memcheck --fail-on-leak ../buggy/build/leaky
+```
+
+```text
+sensor-0
+sensor-1
+sensor-2
+
+== librcheck: leaky exited with 0
+32 bytes in 1 block
+  at make_label (examples/buggy/leaky.c:9)
+  at main (examples/buggy/leaky.c:19)
+  at _start (/builds/workspace/qnxos_be-800/code/lib/c/startup/x86_64/crt1.S:92)
+1 leak, 32 bytes
+```
+
+(Your paths will be absolute.) With `--fail-on-leak` the command exits 1, so a leak fails the
+build. The ring buffer tests are clean:
+
+```bash
+qtk memcheck --fail-on-leak build-plain/test_ringbuf
+```
+
+```text
+32 checks, 0 failed
+
+== librcheck: test_ringbuf exited with 0
+no leaks
+```
+
+---
+
+## Catch memory errors with AddressSanitizer
+Duration: 4:00
+
+GCC's AddressSanitizer and UndefinedBehaviorSanitizer work on QNX 8.0, with three catches that
+`qtk sanitize` takes care of: the runtime libraries come with the SDK but not with the target
+(qtk copies them over once), ASan refuses to start while address space layout randomisation is
+on (qtk runs the program under `on -ad`), and ASan needs a target with at least 3 GB of RAM.
+
+Build with the sanitizers. `qcc` does not add their libraries by itself, so link them:
+
+```bash
+make -C ../buggy SAN=1        # -fsanitize=address,undefined, linked with -lasan -lubsan
+qtk sanitize ../buggy/build-san/overflow -- uaf
+```
+
+```text
+AddressSanitizer: heap-use-after-free
+  at read_after_free (examples/buggy/overflow.c:19)
+  at main (examples/buggy/overflow.c:37)
+  at _start (/builds/workspace/qnxos_be-800/code/lib/c/startup/x86_64/crt1.S:90)
+
+1 finding; full reports with --json or --junit
+```
+
+UBSan findings fail the gate too, even though the program carries on and exits 0:
+
+```bash
+qtk sanitize ../buggy/build-san/overflow -- signed
+```
+
+```text
+-2147483648
+done
+
+UndefinedBehaviorSanitizer: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int' at overflow.c:30:18
+  at add_one (examples/buggy/overflow.c:30)
+  at main (examples/buggy/overflow.c:41)
+  at _start (/builds/workspace/qnxos_be-800/code/lib/c/startup/x86_64/crt1.S:90)
+
+1 finding; full reports with --json or --junit
+```
+
+---
+
 ## Use it in CI
 Duration: 2:00
 
 On a CI runner that has the SDK and can reach a QNX target (for example a self-hosted runner next
-to a QEMU VM or a board), the whole gate is a few lines:
+to a QEMU VM or a board), the coverage gate is a few lines:
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
@@ -360,17 +516,38 @@ qtk cov report --build-dir examples/ringbuf/build --root examples/ringbuf \
 The step fails if any test fails (`qtk cov run` returns the program's exit code) or if coverage
 drops below 90%. `coverage.xml` is Cobertura format, which most CI systems can display.
 
+`scripts/ci-gate.sh` in the repository runs all four gates (tests, coverage, leaks, sanitizers),
+keeps going when one fails so you get every report, and exits 1 if any failed:
+
+```bash
+OUT=reports FAIL_UNDER=90 bash scripts/ci-gate.sh
+```
+
+```text
+| gate | result |
+|---|---|
+| tests | pass |
+| coverage | pass |
+| leaks | pass |
+| sanitizers | pass |
+all gates passed; reports in reports
+```
+
+`.github/workflows/qnx-gate.yml` runs the same script on a self-hosted GitHub Actions runner.
+
 ---
 
 ## Congratulations
 Duration: 1:00
 
 You ran programs on a QNX 8.0 target from your host, followed its system log, traced a
-message-passing wait, captured a crash in a bug report, and measured the coverage of C code
-running on QNX with a CI gate.
+message-passing wait, captured a crash in a bug report, and gated C/C++ code running on QNX on
+its tests, coverage, leaks and memory errors.
 
 ### What's next
 
 - Point `qtk cov run` at your own project: add the two coverage flags and pass `--build-dir`.
 - Run several test programs; their coverage adds up into one report.
 - `scripts/demo.sh` in the repository runs this whole tour in one go.
+- `qtk forward 8080 80` makes a port on the target reachable from your host (and `qtk reverse`
+  the other way), for a debug server or a web UI.

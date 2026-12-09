@@ -1,6 +1,6 @@
 [project]
 name = "qtk"
-version = "0.1.0"
+version = "0.2.0"
 description = "QNX Target Kit: device commands and on-target code coverage for QNX 8.0, from your host."
 readme = "README.md"
 license = "Apache-2.0"

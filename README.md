@@ -1,12 +1,16 @@
 # qtk — QNX Target Kit
 
 One host-side command for working with a **QNX 8.0** target over SSH: run programs, read the
-system log, see processes and who is blocked on whom, grab a bug report, and measure the **code
-coverage of your own code while it runs on QNX**, with a threshold that fails CI.
+system log, see processes and who is blocked on whom, grab a bug report, tunnel ports, and run
+**quality gates on your own code while it runs on QNX**: unit tests with JUnit output and crash
+backtraces, code coverage, memory leaks (QNX's librcheck) and AddressSanitizer/UBSan, each one a
+CI gate.
 
 ```
-$ qtk cov run build/test_ringbuf            # runs on the QNX target, brings .gcda files home
-$ qtk cov report --build-dir build --fail-under 90 --html build/coverage
+$ qtk test --junit junit.xml build/gtest_ringbuf build/crashy    # runs on the QNX target
+$ qtk cov run build/test_ringbuf && qtk cov report --build-dir build --fail-under 90
+$ qtk memcheck --fail-on-leak build/leaky
+$ qtk sanitize build-san/overflow -- uaf
 ```
 
 Built for the QNX Global Hackathon, category **Developer Tooling & Host Tools**. Apache-2.0.
@@ -29,6 +33,20 @@ QNX 8.0 target rather than assumed:
   streams new ones.
 - **Crash evidence.** `qtk bugreport` reads `dumper`'s own command line to find where cores go
   (`/data/var/dumper` on our image), and zips them with `pidin`, `slog2info` and system info.
+  Given the unstripped binary, it adds a backtrace from the SDK's `ntox86_64-gdb` next to each
+  core; `qtk backtrace CORE BINARY` does the same for one core.
+- **Tests run on the target, safely.** `qtk test` runs each binary under the target's own
+  `timeout` (a host-side timeout would leave the program running on QNX), reads GoogleTest,
+  Catch2 or CppUTest JUnit reports back, and when a test binary dies from a signal it finds the
+  fresh core `dumper` wrote (QNX compares file times in whole seconds, so "newer than the run"
+  needs care) and attaches its gdb backtrace to the failure.
+- **librcheck without the IDE.** QNX ships `librcheck` for memory analysis but documents it only
+  through the Momentics IDE. `qtk memcheck` preloads it, reads its (undocumented) event stream
+  and resolves leak stacks to function and line with the SDK's `addr2line`, since binaries are
+  position-independent and the target has no symbolizer.
+- **Sanitizers on QNX.** ASan/UBSan runtimes come with the SDK, not the target, and ASan on QNX
+  needs ASLR off and at least 3 GB of RAM. `qtk sanitize` copies the runtimes over, runs the
+  program under `on -ad`, and turns the module+offset stacks into source lines.
 - **Target quirks handled.** QNX refuses to overwrite a binary that has just run
   (`scp: dest open ... Failure`), so `qtk run` removes the old copy first; QNX's `ls` prints ISO
   dates, so core listing parses both forms.
@@ -45,26 +63,34 @@ Every parser is tested against output captured from the real target (`tests/fixt
 | `qtk run [options] BINARY [args]` | Copy a binary to the target, run it, exit with its exit code |
 | `qtk ps [name] [--threads \| --blocked]` | Processes/threads from `pidin`; `--blocked` shows message-passing waits |
 | `qtk logs [-f] [-l LEVEL] [-g REGEX] [-b BUFFER] [-p PID] [-n N]` | System log from `slog2info`, filtered, live with `-f` |
-| `qtk bugreport [-o FILE] [--no-cores]` | Logs, processes, system info and core dumps in one zip |
+| `qtk bugreport [-o FILE] [--no-cores] [--binary BIN] [--symbols DIR]` | Logs, processes, system info and core dumps (with backtraces) in one zip |
+| `qtk backtrace CORE BINARY` | Stack of a QNX core dump, from the SDK's gdb |
+| `qtk test BINARY... [--junit FILE] [--timeout S] [-- args]` | Run test binaries on the target; GoogleTest/Catch2/CppUTest or exit codes; crash backtraces; CI gate |
+| `qtk memcheck BINARY [--fail-on-leak] [--junit FILE] [-- args]` | Leaks found by QNX's librcheck, with symbolised stacks; CI gate |
+| `qtk sanitize BINARY [--junit FILE] [-- args]` | Run an ASan/UBSan build on the target; findings with source lines; CI gate |
+| `qtk forward LISTEN TO` / `qtk reverse LISTEN TO` | Tunnel a host port to the target (`ssh -L`), or back (`ssh -R`) |
 | `qtk cov run [options] BINARY [args]` | Run an instrumented binary, collect its coverage into the build dir |
 | `qtk cov report [--html DIR] [--cobertura FILE] [--fail-under PCT]` | Coverage report via gcovr and the SDK's gcov; CI gate |
 | `qtk cov reset` | Delete collected coverage data |
 
 Every command takes `-t/--target NAME` and `--json`. Exit codes: `run` and `cov run` return the
-program's exit code; otherwise 0 = ok, 1 = error (one-line message, or coverage below
-`--fail-under`), 2 = bad usage. For `run` and `cov run`, qtk's options go **before** the binary;
-everything after it is passed to the program.
+program's exit code; otherwise 0 = ok, 1 = error (one-line message) or a failed gate (a failing
+test, coverage below `--fail-under`, a leak with `--fail-on-leak`, a sanitizer finding),
+2 = bad usage. For `run` and `cov run`, qtk's options go **before** the binary; everything after
+it is passed to the program. `test`, `memcheck` and `sanitize` pass what follows `--` instead.
 
 ## Requirements
 
 - Python 3.11+ and OpenSSH (`ssh`, `scp`) on the host.
 - A QNX 8.0 target you can reach with key-based SSH.
-- For building and coverage: **QNX SDP 8.0** (free for non-commercial use) with
-  `qnxsdp-env.sh` sourced, so `qcc` and `ntox86_64-gcov` are on `PATH`.
+- For building, coverage, backtraces and stacks: **QNX SDP 8.0** (free for non-commercial use)
+  with `qnxsdp-env.sh` sourced, so `qcc`, `ntox86_64-gcov`, `ntox86_64-gdb` and
+  `ntox86_64-addr2line` are on `PATH`.
+- For `qtk sanitize` with AddressSanitizer: a target with at least 3 GB of RAM.
 
 **Tested with:** QNX SDP 8.0 on Ubuntu 24.04 (WSL 2 on Windows 11); target QNX 8.0.0 x86_64 in
 QEMU/KVM, image built with `mkqnximage`; toolchain `qcc -Vgcc_ntox86_64` (GCC 12.2) and
-`ntox86_64-gcov`; gcovr 8.9; Python 3.12. Unit tests also run on Windows and in CI. Other CPUs
+`ntox86_64-gcov`; gcovr 8.9; Python 3.12; GoogleTest 1.15.2 and Catch2 2.13.10 built with `q++`. Unit tests also run on Windows and in CI. Other CPUs
 (e.g. aarch64) should work with `--gcov ntoaarch64-gcov` but are untested.
 
 ## Install
@@ -103,11 +129,107 @@ rather than merged.
 
 In CI, `qtk cov report --fail-under N --cobertura coverage.xml` exits 1 when coverage drops.
 
+## Quality gates
+
+Each gate runs your program on the target and exits 1 when it fails, with `--junit` for CI.
+The example programs are in `examples/buggy` (`make`, and `make SAN=1` for the sanitizer build).
+
+```sh
+qtk test --junit junit.xml --timeout 60 build/*_test     # plain programs: exit 0 = pass
+qtk test build/gtest_ringbuf -- --gtest_filter='RingBuf.*'
+qtk memcheck --fail-on-leak build/my_daemon -- --once
+qtk sanitize build-san/my_daemon                         # -fsanitize=address,undefined
+qtk bugreport --symbols build/                           # backtraces for cores of these binaries
+```
+
+- **`qtk test`** detects GoogleTest, Catch2 and CppUTest from the binary and asks each for its
+  JUnit report; anything else is one test that passes when it exits 0. All reports are merged
+  into one JUnit file (rebuilt from scratch; reports from the target are size-capped and refused
+  if they contain a DOCTYPE). `scripts/fetch-test-frameworks.sh` fetches pinned GoogleTest and
+  Catch2 sources and builds GoogleTest with `q++`; on QNX, GoogleTest programs also need
+  `-lregex`. `make GTEST=1` in `examples/ringbuf` builds the GoogleTest version.
+- **`qtk memcheck`** sets `LD_PRELOAD=librcheck.so` with leak dumping and allocation tracing on,
+  groups leaks by allocating stack and adds them up.
+- **`qtk sanitize`** needs a build compiled and linked with `-fsanitize=address,undefined`, and
+  linked with `-lasan -lubsan` (qcc does not add them). UBSan findings fail the gate even though
+  the program exits 0.
+- **`qtk forward 8080 80`** makes the target's port 80 reachable as `localhost:8080`;
+  **`qtk reverse 9000 8000`** lets the target reach the host's port 8000 as its own port 9000.
+  Both stay in the foreground until Ctrl+C.
+
+### In CI
+
+`scripts/ci-gate.sh` runs all four gates (tests, coverage, leaks, sanitizers) for
+`examples/ringbuf`, keeps going when one fails, writes JUnit, Cobertura and HTML reports plus a
+summary table, and exits 1 if any gate failed. Copy it and change the build lines and binaries.
+`.github/workflows/qnx-gate.yml` runs it on a **self-hosted** runner labelled `qnx` (the QNX SDK
+cannot be put on GitHub's runners) and uploads the reports. Against our VM all four gates pass in
+about 8 seconds, and lowering the bar shows a failing gate:
+
+```
+$ FAIL_UNDER=99 scripts/ci-gate.sh
+| gate | result |
+|---|---|
+| tests | pass |
+| coverage | **FAIL** |
+| leaks | pass |
+| sanitizers | pass |
+failed gates: coverage
+```
+
+The workflow file itself has not run on GitHub yet; the script has, against the VM.
+
+### Rust (not verified)
+
+`qtk run` works as a cargo runner, the way `adb` does for Android: cargo calls it with the
+built binary and the program's arguments. In `.cargo/config.toml`:
+
+```toml
+[target.x86_64-pc-nto-qnx800]
+linker = "qcc"
+runner = ["qtk", "run"]
+```
+
+Then `cargo +nightly run -Zbuild-std --target x86_64-pc-nto-qnx800` and `cargo test` run on the
+target. QNX is a tier-3 Rust target (nightly and `-Zbuild-std` needed). **We have not checked
+this with a real Rust toolchain**; the runner call itself is the same as `qtk run BINARY args`,
+which is tested.
+
 ## Evidence: a real run
 
 `scripts/demo.sh` runs the whole tour against a QNX 8.0 VM. Its captured output is in
-[`docs/demo-output.txt`](docs/demo-output.txt). The coverage part (gcovr's table borders
-trimmed):
+[`docs/demo-output.txt`](docs/demo-output.txt). The gates, from that run:
+
+```
+$ qtk test --timeout 5 --junit build-plain/junit.xml build-plain/gtest_ringbuf ../buggy/build/crashy build-plain/hang
+PASS  gtest_ringbuf  [gtest]  4 tests, 0 failed, 0 skipped  (0.6s)
+FAIL  crashy  [plain]  1 test, 1 failed, 0 skipped  (0.5s)
+  x crashy.crashy: killed by SIGSEGV (exit code 139)
+      Program terminated with signal SIGSEGV, Segmentation fault.
+      #0  0x0000003c365e37cd in parse_header (packet=0x0) at crashy.c:8
+      #1  0x0000003c365e37f2 in handle_packet (packet=0x0) at crashy.c:12
+      #2  0x0000003c365e384e in main (argc=1, argv=0x4b12d13c58) at crashy.c:20
+FAIL  hang  [plain]  1 test, 1 failed, 0 skipped  (5.4s)
+  x hang.hang: timed out after 5s
+FAILED: 6 tests, 2 failed, 0 skipped, in 3 binaries; JUnit report: build-plain/junit.xml
+[exit 1]
+
+$ qtk memcheck --fail-on-leak ../buggy/build/leaky
+32 bytes in 1 block
+  at make_label (examples/buggy/leaky.c:9)
+  at main (examples/buggy/leaky.c:19)
+1 leak, 32 bytes
+[exit 1]
+
+$ qtk sanitize ../buggy/build-san/overflow -- uaf
+AddressSanitizer: heap-use-after-free
+  at read_after_free (examples/buggy/overflow.c:19)
+  at main (examples/buggy/overflow.c:37)
+[exit 1]
+```
+
+(Paths shortened; program output and the `_start` frame left out.) The coverage part, with
+gcovr's table borders trimmed:
 
 ```
 $ qtk cov run --reset build/test_ringbuf --quick
@@ -134,10 +256,13 @@ HTML report: build/coverage/index.html
 [exit 0]
 ```
 
-The test suite has 9 end-to-end tests that run against the real target (`pytest -m e2e`):
+The test suite has 17 end-to-end tests that run against the real target (`pytest -m e2e`):
 exit codes and arguments, re-running a binary, a deliberate crash whose core lands in the bug
-report, push/pull round trip, `ps`, live `logs -f` catching a freshly written slog2 entry, and the
-coverage gate above. All coverage figures here are for our own example code.
+report, push/pull round trip, `ps`, live `logs -f` catching a freshly written slog2 entry, the
+coverage gate above, `qtk test` with GoogleTest, Catch2, a crash and a hang (which must be gone
+from `pidin` afterwards), bug report and `backtrace` symbolising a core, the librcheck leak,
+three sanitizer findings and a clean run, and reading the target's SSH banner through
+`qtk forward`. All figures here are about our own example code.
 
 ## A QNX VM to try it on
 
@@ -159,9 +284,11 @@ uv run ruff check && uv run ruff format --check && uv run mypy
 uv run pytest -m e2e -v
 ```
 
-Layout: `transport.py` is the only module that calls `ssh`/`scp`; `device.py`, `coverage.py`
-and `bugreport.py` take a `Transport`, so unit tests use a fake; `parsers.py` turns `pidin` and
-`slog2info` output into data; `cli.py` is argument parsing only.
+Layout: `transport.py` is the only module that calls `ssh`/`scp`; `device.py`, `coverage.py`,
+`bugreport.py`, `testing.py`, `memcheck.py` and `sanitize.py` take a `Transport`, so unit tests
+use a fake; `parsers.py` turns `pidin`, `slog2info`, librcheck and sanitizer output into data;
+`junit.py` reads and writes JUnit XML; `cores.py` finds core dumps and runs gdb; `sdk.py` finds
+SDK tools and libraries; `cli.py` is argument parsing only.
 
 This project was built with Claude Code; the project instructions (`CLAUDE.md`, `GOAL.md`), the
 QNX facts learned along the way (`.claude/skills/qnx-target/SKILL.md`), hooks and test skills are
