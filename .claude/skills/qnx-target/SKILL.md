@@ -127,3 +127,5 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   through `-L 127.0.0.1:2299:127.0.0.1:22`, and `curl` on the target reaching a host server via `-R`.
 - With `-o ExitOnForwardFailure=yes` a busy local port makes ssh exit 255 ("Address already in use").
 - The VM image has `curl` but no `nc`/`telnet`.
+- `UBSAN_OPTIONS=print_stacktrace=1` gives UBSan findings the same `#n 0x… (prog+0xOFF)` stack as ASan.
+  `qtk sanitize` copies the runtimes to `/tmp/qtk/lib` only when the size differs.

@@ -93,3 +93,30 @@ def target_lib(soname: str, binary: Path | None = None) -> Path:
         if candidate.exists():
             return candidate.resolve()
     raise QtkError(f"cannot find {soname} in the SDK; source the SDK's qnxsdp-env.sh")
+
+
+def addr2line(
+    elf: Path,
+    offsets: list[int],
+    *,
+    binary: Path | None = None,
+    explicit: str | None = None,
+    runner: Runner = run_tool,
+) -> dict[int, tuple[str, str]]:
+    """offset -> (function, "file:line" or "") for offsets into `elf`, via the SDK's addr2line.
+
+    `binary` picks the architecture (default: elf itself). Unknown offsets are left out.
+    Raises QtkError when the tool is missing or fails.
+    """
+    tool = find_tool(tool_name("addr2line", binary or elf), explicit, option="--addr2line")
+    unique = sorted(set(offsets))
+    proc = runner([tool, "-f", "-C", "-e", str(elf), *(hex(o) for o in unique)])
+    out = proc.stdout.splitlines()
+    if proc.returncode != 0 or len(out) != 2 * len(unique):
+        raise QtkError(f"addr2line failed for {elf.name}")
+    names: dict[int, tuple[str, str]] = {}
+    for i, offset in enumerate(unique):
+        function, location = out[2 * i], out[2 * i + 1]
+        if function != "??":
+            names[offset] = (function, "" if location.startswith("??") else location)
+    return names

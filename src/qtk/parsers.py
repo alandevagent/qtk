@@ -293,3 +293,66 @@ def parse_rcheck(lines: Iterable[str]) -> RcheckReport:
                     RcheckLeak(int(leak["ptr"], 16), leak["fn"], int(leak["usz"]), stack)
                 )
     return report
+
+
+# -- AddressSanitizer / UndefinedBehaviorSanitizer -----------------------------------------
+# Reports are written to stderr. ASan: "==PID==ERROR: AddressSanitizer: <kind> ..." up to its
+# "SUMMARY:" line; UBSan: "file:line:col: runtime error: <message>". Both list stack frames as
+# "#0 0x8049538  (/path/prog+0x1538)" (no symbols on QNX: there is no symbolizer on the target).
+# Real output: tests/fixtures/asan_uaf.txt, asan_overflow.txt, ubsan_signed.txt
+
+_ASAN_START_RE = re.compile(r"^==\d+==ERROR: (?P<tool>\w+Sanitizer): (?P<kind>[\w-]+)(?P<rest>.*)$")
+_UBSAN_RE = re.compile(r"^(?P<loc>\S+:\d+:\d+): runtime error: (?P<message>.+)$")
+_SAN_FRAME_RE = re.compile(
+    r"^\s*#\d+ 0x[0-9a-f]+\s+(?:in (?P<fn>\S+)\s+)?\((?P<module>[^()+]+)\+(?P<offset>0x[0-9a-f]+)\)"
+)
+MAX_SANITIZER_REPORT = 200  # lines kept per finding (ASan's shadow-byte map is long)
+
+
+@dataclass(frozen=True)
+class SanitizerFrame:
+    module: str  # path on the target
+    offset: int
+
+
+@dataclass
+class SanitizerFinding:
+    tool: str  # AddressSanitizer or UndefinedBehaviorSanitizer
+    kind: str  # e.g. heap-use-after-free, or the UBSan message
+    location: str = ""  # UBSan's file:line:col
+    stack: list[SanitizerFrame] = field(default_factory=list)  # the first stack of the report
+    report: list[str] = field(default_factory=list)
+
+
+def parse_sanitizers(text: str) -> list[SanitizerFinding]:
+    findings: list[SanitizerFinding] = []
+    current: SanitizerFinding | None = None
+    in_first_stack = False
+    for line in text.splitlines():
+        asan = _ASAN_START_RE.match(line)
+        ubsan = None if asan else _UBSAN_RE.match(line)
+        if asan:
+            current = SanitizerFinding(asan["tool"], asan["kind"])
+        elif ubsan:
+            current = SanitizerFinding("UndefinedBehaviorSanitizer", ubsan["message"], ubsan["loc"])
+        if asan or ubsan:
+            assert current is not None  # noqa: S101 - set just above; narrows the type
+            findings.append(current)
+            current.report.append(line)
+            in_first_stack = True
+            continue
+        if current is None:
+            continue
+        frame = _SAN_FRAME_RE.match(line)
+        if frame and in_first_stack:
+            current.stack.append(SanitizerFrame(frame["module"], int(frame["offset"], 16)))
+        elif current.stack and not frame:
+            in_first_stack = False  # the first stack ended; later ones are free/alloc sites
+        if current.tool == "UndefinedBehaviorSanitizer" and not frame:
+            current = None  # UBSan reports end where their stack ends
+            continue
+        if len(current.report) < MAX_SANITIZER_REPORT:
+            current.report.append(line)
+        if line.startswith("SUMMARY: "):
+            current = None
+    return findings

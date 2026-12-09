@@ -141,3 +141,35 @@ def test_forward_reaches_the_target_ssh_server() -> None:
     finally:
         tunnel.send_signal(signal.SIGINT)
         assert tunnel.wait(timeout=10) == 0
+
+
+@pytest.fixture(scope="module")
+def san_build(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    if shutil.which("qcc") is None:
+        pytest.skip("qcc not on PATH; source qnxsdp-env.sh first")
+    out = tmp_path_factory.mktemp("san")
+    buggy = REPO / "examples" / "buggy"
+    subprocess.run(["make", "-s", "-C", str(buggy), "SAN=1", f"BUILD={out}"], check=True)
+    return out
+
+
+@pytest.mark.parametrize(
+    ("mode", "kind", "function"),
+    [
+        ("uaf", "heap-use-after-free", "read_after_free"),
+        ("overflow", "heap-buffer-overflow", "write_past_end"),
+        ("signed", "signed integer overflow", "add_one"),
+    ],
+)
+def test_sanitize_reports_with_source_lines(
+    san_build: Path, mode: str, kind: str, function: str
+) -> None:
+    result = qtk("sanitize", "--json", str(san_build / "overflow"), "--", mode)
+    assert result.returncode == 1, result.stderr
+    [finding] = json.loads(result.stdout)["findings"]
+    assert finding["kind"].startswith(kind)
+    assert finding["stack"][0].startswith(function) and "overflow.c:" in finding["stack"][0]
+
+
+def test_sanitize_clean_run_passes(san_build: Path) -> None:
+    assert qtk("sanitize", str(san_build / "overflow"), "--", "ok").returncode == 0

@@ -215,25 +215,16 @@ def _symbolise(
         for frame in site.stack:
             if frame.module in files:
                 wanted.setdefault(frame.module, []).append(frame.offset)
-    if not wanted:
-        return
-    try:
-        tool = sdk.find_tool(sdk.tool_name("addr2line", binary), addr2line, option="--addr2line")
-    except QtkError as exc:
-        result.notes.append(f"stacks not symbolised: {exc}")
-        return
     names: dict[tuple[str, int], tuple[str, str]] = {}
     for module, offsets in wanted.items():
-        unique = sorted(set(offsets))
-        proc = runner([tool, "-f", "-C", "-e", str(files[module]), *(hex(o) for o in unique)])
-        out = proc.stdout.splitlines()
-        if proc.returncode != 0 or len(out) != 2 * len(unique):
-            result.notes.append(f"addr2line failed for {module}")
-            continue
-        for i, offset in enumerate(unique):
-            function, location = out[2 * i], out[2 * i + 1]
-            if function != "??":
-                names[(module, offset)] = (function, "" if location.startswith("??") else location)
+        try:
+            found = sdk.addr2line(
+                files[module], offsets, binary=binary, explicit=addr2line, runner=runner
+            )
+        except QtkError as exc:
+            result.notes.append(f"stacks not symbolised: {exc}")
+            break
+        names |= {(module, offset): name for offset, name in found.items()}
     for site in result.sites:
         site.stack = [
             Frame(f.address, f.module, f.offset, *names.get((f.module, f.offset), ("", "")))

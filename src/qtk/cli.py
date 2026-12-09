@@ -21,6 +21,7 @@ from qtk import (
     junit,
     memcheck,
     parsers,
+    sanitize,
     testing,
 )
 from qtk.errors import QtkError
@@ -141,7 +142,7 @@ def cmd_run(args: argparse.Namespace, store: TargetStore, make: TransportFactory
 # -- test -----------------------------------------------------------------------
 
 # Commands whose program arguments come after `--` (they take several binaries).
-_DASHDASH_COMMANDS = frozenset({"test", "memcheck"})
+_DASHDASH_COMMANDS = frozenset({"test", "memcheck", "sanitize"})
 
 
 def _env(items: Sequence[str] | None) -> dict[str, str]:
@@ -302,6 +303,38 @@ def cmd_forward(args: argparse.Namespace, store: TargetStore, make: TransportFac
     if code != 0:
         raise QtkError(f"ssh ended the tunnel (exit code {code}); see its message above")
     return 0
+
+
+# -- sanitize -------------------------------------------------------------------
+
+
+def cmd_sanitize(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    target = store.resolve(args.target)
+    options = sanitize.SanitizeOptions(
+        args=args.program_args, env=_env(args.env), timeout=args.timeout
+    )
+    result = sanitize.run(make(target), Path(args.binary), options, addr2line=args.addr2line)
+    if args.junit:
+        junit.write(Path(args.junit), [result.junit_case()], name=f"qtk sanitize on {target.name}")
+    if args.json:
+        _print_json(result.to_dict())
+        return 0 if result.passed else 1
+    sys.stdout.write(result.stdout)
+    for finding in result.findings:
+        location = f" at {finding.location}" if finding.location else ""
+        print(f"\n{finding.tool}: {finding.kind}{location}")
+        for frame in finding.stack:
+            print(f"  at {frame}")
+    for note in result.notes:
+        print(f"note: {note}")
+    if result.findings:
+        print(f"\n{_plural(len(result.findings), 'finding')}; full reports with --json or --junit")
+    elif result.returncode != 0:
+        sys.stderr.write(result.stderr)
+        print(f"{result.binary} exited with {result.returncode}")
+    else:
+        print("no findings")
+    return 0 if result.passed else 1
 
 
 # -- ps -------------------------------------------------------------------------
@@ -704,6 +737,20 @@ def build_parser() -> argparse.ArgumentParser:
     rev.add_argument("listen", metavar="LISTEN")
     rev.add_argument("to", metavar="TO")
     rev.set_defaults(func=cmd_forward)
+
+    san = sub.add_parser(
+        "sanitize",
+        parents=[common],
+        help="run an ASan/UBSan build on the target and report its findings",
+        description="Build with -fsanitize=address,undefined and link -lasan -lubsan. "
+        "Arguments after `--` are passed to the program.",
+    )
+    san.add_argument("binary")
+    san.add_argument("--junit", metavar="FILE", help="write the result as JUnit XML")
+    san.add_argument("--timeout", type=float, default=300.0, help="seconds, enforced on the target")
+    san.add_argument("-e", "--env", action="append", help="NAME=VALUE for the program (repeatable)")
+    san.add_argument("--addr2line", help="addr2line to use (default: the SDK's)")
+    san.set_defaults(func=cmd_sanitize, program_args=[])
 
     cov = sub.add_parser("cov", help="code coverage of programs run on the target")
     csub = cov.add_subparsers(dest="cov_command", required=True, metavar="ACTION")
