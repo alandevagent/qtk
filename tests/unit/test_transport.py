@@ -70,6 +70,6 @@ def test_quote_protects_spaces_and_shell_characters() -> None:
 
 def test_stop_with_session_keeps_exit_code_and_kills_on_hangup() -> None:
     wrapped = stop_with_session("slog2info -w")
-    assert wrapped.startswith("exec 3<&0; { slog2info -w; } & p=$!;")
+    assert wrapped.startswith("exec 3<&0; slog2info -w & p=$!;")
     assert "read x <&3; kill $p" in wrapped
     assert wrapped.endswith("exit $rc")

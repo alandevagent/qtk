@@ -62,9 +62,12 @@ def stop_with_session(command: str) -> str:
     `slog2info -w` would never write again to notice. The wrapper watches the session's
     stdin from a background job and kills the command when it closes; the command's own
     exit code is kept. Verified on QNX 8.0 (ksh), including `kill -9` of the client.
+
+    `command` must be a simple command: `$!` is then the command itself. A `{ ...; }` group
+    would make `$!` a subshell, and killing that leaves the command running.
     """
     return (
-        f"exec 3<&0; {{ {command}; }} & p=$!; "
+        f"exec 3<&0; {command} & p=$!; "
         "{ read x <&3; kill $p 2>/dev/null; } & w=$!; "
         "wait $p; rc=$?; kill $w 2>/dev/null; exit $rc"
     )
