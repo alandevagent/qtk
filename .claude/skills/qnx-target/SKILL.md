@@ -141,3 +141,14 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - The VM image has `curl` but no `nc`/`telnet`.
 - `UBSAN_OPTIONS=print_stacktrace=1` gives UBSan findings the same `#n 0x… (prog+0xOFF)` stack as ASan.
   `qtk sanitize` copies the runtimes to `/tmp/qtk/lib` only when the size differs.
+
+## Fuzzing with AFL++ (verified 2026-12-10, AFL++ v5.03c, x86_64)
+- QNX headers lack `<endian.h>`, `<sys/syscall.h>`/`syscall()` and `struct dirent.d_type`
+  (no `DT_REG` etc.); sockets (`socket`, `getaddrinfo`) are in `-lsocket`. No SysV shm in AFL++'s
+  probe, so AFL++ uses its mmap mode (`-DUSEMMAP=1`, `shm_open`), which works.
+- GCC on the SDK supports only `-fsanitize-coverage=trace-pc` and `trace-cmp` (no `trace-pc-guard`).
+- The SDK's GCC 12.2 ships plugin headers (incl. gmp.h) at `$(ntox86_64-gcc -print-file-name=plugin)`;
+  a plugin built with the host's g++ 13 against them loads in `qcc -fplugin=...` and works.
+- On the VM: the AFL++ fork server works, `afl-showmap` coverage grows with input depth, signal 11 is
+  detected, and `afl-fuzz -V 90` found a 4-byte magic crash. Run with
+  `AFL_NO_UI=1 AFL_SKIP_CPUFREQ=1`. Do not publish execs/sec (speed claims about QNX are off limits).
