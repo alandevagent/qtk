@@ -15,7 +15,8 @@ One host-side CLI that talks to a QNX 8.0 target over SSH and gives developers:
 ## In scope
 - Everything above, working against QNX 8.0 in QEMU (x86_64) launched from WSL Ubuntu.
 - `examples/ringbuf`: small C library + test used for the demo and coverage.
-- README with evidence of real runs, codelab in `docs/codelab.md`.
+- README with evidence of real runs, codelab in `docs/codelab/qtk-qnx-target-kit/` (laid out as
+  `markdown/<id>/<id>.md` in qnx/codelabs, claat format, so the folder copies straight into the PR).
 
 ## Out of scope (stretch only if a day ahead)
 - `cargo` runner for Rust, native-Windows QEMU launcher, GUI.

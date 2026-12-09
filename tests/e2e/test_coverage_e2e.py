@@ -42,7 +42,7 @@ def report(build: Path, *extra: str) -> tuple[int, dict[str, object]]:
         "--root",
         str(RINGBUF),
         "--exclude",
-        "test_.*",
+        ".*test_.*",  # gcovr matches from the current directory, so anchor loosely
         *extra,
     )
     return result.returncode, json.loads(result.stdout)
@@ -57,6 +57,8 @@ def test_coverage_gate_on_qnx(build: Path, tmp_path: Path) -> None:
     code, data = report(build, "--fail-under", "90")
     assert code == 1
     assert data["passed"] is False
+    lines_total = data["lines_total"]
+    assert isinstance(lines_total, int) and lines_total < 100  # ringbuf.c only, test excluded
     low = data["line_percent"]
     assert isinstance(low, float) and low < 90
 

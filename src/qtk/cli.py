@@ -283,8 +283,12 @@ def cmd_bugreport(args: argparse.Namespace, store: TargetStore, make: TransportF
     failed = [c for c in report.commands if c["exit_code"] != 0]
     lines = [f"wrote {out}"]
     lines.append(f"  {len(report.commands) - len(failed)}/{len(report.commands)} commands ok")
-    if report.dump_dir:
+    if args.no_cores:
+        lines.append("  core dumps: not collected (--no-cores)")
+    elif report.dump_dir:
         lines.append(f"  core dumps in {report.dump_dir}: {len(report.cores)} included")
+    else:
+        lines.append("  core dumps: dumper not running or has no -d directory")
     if report.skipped_cores:
         lines.append(f"  skipped: {', '.join(report.skipped_cores)}")
     _emit(args, report.to_dict(), "\n".join(lines))
@@ -344,6 +348,7 @@ def cmd_cov_report(args: argparse.Namespace, store: TargetStore, make: Transport
         lines.append(f"HTML report: {options.html / 'index.html'}")
     _emit(args, data, "\n".join(lines))
     if not passed:
+        sys.stdout.flush()  # keep the table above the verdict when both go to one log
         print(
             f"qtk: error: line coverage {summary.line_percent:.1f}% "
             f"is below --fail-under {options.fail_under:g}%",
@@ -457,7 +462,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--fail-under", type=_percent, metavar="PCT", help="exit 1 if line coverage is below PCT"
     )
     crep.add_argument("--gcov", help=f"gcov to use (default: {coverage.DEFAULT_GCOV} from the SDK)")
-    crep.add_argument("--exclude", action="append", help="regex of files to leave out (repeatable)")
+    crep.add_argument(
+        "--exclude",
+        action="append",
+        help="regex of files to leave out, matched by gcovr against the path as seen from the "
+        "current directory, so prefer '.*name' forms (repeatable)",
+    )
     crep.set_defaults(func=cmd_cov_report)
     creset = csub.add_parser("reset", parents=[common], help="delete collected .gcda files")
     creset.add_argument("--build-dir", default=".")

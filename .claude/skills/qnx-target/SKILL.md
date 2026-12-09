@@ -76,3 +76,5 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - `qtk cov run` / `qtk cov report` do all of this; `examples/ringbuf` (`make COVERAGE=1`) is the demo:
   `--quick` stays below 90% line coverage, the full test is above it (our own code, fine to publish).
 - After a rebuild, `.gcda` older than its `.gcno` is dropped by `cov run` instead of being merged.
+- gcovr `--exclude` regexes match the path relative to the *current directory* (not `--root`):
+  `'test_.*'` only works when run from the source folder; `'.*test_.*'` works from anywhere.

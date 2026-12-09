@@ -1,0 +1,93 @@
+
+# Build the example twice: plain, and instrumented for coverage (qcc, x86_64)
+
+# Device commands
+
+$ qtk target check
+QNX qnxvm 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+[exit 0]
+
+$ qtk run build-plain/test_ringbuf --quick
+13 checks, 0 failed (quick)
+[exit 0]
+
+$ qtk ps sshd
+     PID     PPID   UID  THR  STATES                       PATH
+  249870        1     0    1  SIGWAITINFO                  /system/bin/sshd
+25976834   249870     0    1  SIGWAITINFO                  /system/bin/sshd-session
+25989138 25976834     0    1  SIGWAITINFO                  /system/bin/sshd-session
+26398742   249870     0    1  SIGWAITINFO                  /system/bin/sshd-session
+26411031 26398742     0    1  REPLY                        /system/bin/sshd-session
+[exit 0]
+
+$ qtk ps --blocked
+ksh (57351/1) REPLY: waiting for a reply from devc-ser8250 (49157)
+sshd-session (26447895/1) REPLY: waiting for a reply from io-sock (163853)
+pidin (26451993/1) REPLY: waiting for a reply from procnto-smp-instr (1)
+[exit 0]
+
+$ qtk run build-plain/slog_hello 'hello from the qtk demo'
+[exit 0]
+
+$ qtk logs --buffer qtk_test --tail 1
+Dec 09 14:25:41.831 WARN qtk_test[26607641] main: hello from the qtk demo
+[exit 0]
+
+$ qtk bugreport --no-cores -o /tmp/qtk-demo-bugreport.zip
+collecting system/uname.txt ...
+collecting system/pidin_info.txt ...
+collecting system/df.txt ...
+collecting system/ifconfig.txt ...
+collecting processes/pidin.txt ...
+collecting processes/pidin_qtk.txt ...
+collecting processes/pidin_args.txt ...
+collecting processes/pidin_mem.txt ...
+collecting logs/slog2info.txt ...
+wrote /tmp/qtk-demo-bugreport.zip
+  9/9 commands ok
+  core dumps: not collected (--no-cores)
+[exit 0]
+
+# Coverage: the quick test subset is not enough...
+
+$ qtk cov run --reset build/test_ringbuf --quick
+13 checks, 0 failed (quick)
+qtk: coverage: 2 .gcda file(s) updated in build
+[exit 0]
+
+$ qtk cov report --build-dir build --exclude '.*test_.*' --fail-under 90
+------------------------------------------------------------------------------
+                           GCC Code Coverage Report
+Directory: .
+------------------------------------------------------------------------------
+File                                         Lines     Exec  Cover   Missing
+------------------------------------------------------------------------------
+ringbuf.c                                       64       48    75%   12,31,54,79-81,83-85,87-93
+------------------------------------------------------------------------------
+TOTAL                                           64       48    75%
+------------------------------------------------------------------------------
+qtk: error: line coverage 75.0% is below --fail-under 90%
+[exit 1]
+
+# ...the full suite, accumulated on the target, passes the gate
+
+$ qtk cov run build/test_ringbuf
+32 checks, 0 failed
+qtk: coverage: 2 .gcda file(s) updated in build
+[exit 0]
+
+$ qtk cov report --build-dir build --exclude '.*test_.*' --fail-under 90 --html build/coverage
+------------------------------------------------------------------------------
+                           GCC Code Coverage Report
+Directory: .
+------------------------------------------------------------------------------
+File                                         Lines     Exec  Cover   Missing
+------------------------------------------------------------------------------
+ringbuf.c                                       64       62    96%   12,85
+------------------------------------------------------------------------------
+TOTAL                                           64       62    96%
+------------------------------------------------------------------------------
+HTML report: build/coverage/index.html
+[exit 0]
+
+# HTML report: examples/ringbuf/build/coverage/index.html
