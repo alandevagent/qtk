@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="catch2_mixed" errors="0" failures="1" tests="2" hostname="tbd" time="0.000" timestamp="2026-12-09T13:14:30Z">
+    <testcase classname="catch2_mixed.global" name="passes" time="0.000" status="run"/>
+    <testcase classname="catch2_mixed.global" name="fails" time="0.000" status="run">
+      <failure message="2 + 2 == 5" type="REQUIRE">
+FAILED:
+  REQUIRE( 2 + 2 == 5 )
+with expansion:
+  4 == 5
+at tests/e2e/c/catch2_mixed.cpp:7
+      </failure>
+    </testcase>
+    <system-out/>
+    <system-err/>
+  </testsuite>
+</testsuites>

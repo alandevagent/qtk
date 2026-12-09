@@ -77,7 +77,7 @@ def fresh_core(
     attempts: int = 10,
     interval: float = 0.5,
 ) -> str | None:
-    """Remote path of `program`'s core if dumper wrote it after `stamp` was created.
+    """Remote path of `program`'s core if dumper wrote it since `stamp` was created.
 
     dumper names cores <program>.core and writes them after the process has died, so we wait
     until the file is newer than the stamp and its size has stopped changing.
@@ -86,7 +86,11 @@ def fresh_core(
     if not SAFE_NAME_RE.match(name):
         return None
     core = posixpath.join(directory, name)
-    check = f"[ -f {quote(core)} ] && [ {quote(core)} -nt {quote(stamp)} ] && ls -ln {quote(core)}"
+    # "Not older than the stamp" rather than `-nt`: QNX compares whole seconds, and a core
+    # written in the same second as the stamp is not "newer" than it.
+    check = (
+        f"[ -f {quote(core)} ] && ! [ {quote(stamp)} -nt {quote(core)} ] && ls -ln {quote(core)}"
+    )
     last_size = -1
     for attempt in range(attempts):
         listed = parse_ls(transport.run(check).stdout)

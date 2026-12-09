@@ -107,7 +107,7 @@ def test_fresh_core_waits_for_a_stable_size() -> None:
         fake, "/data/var/dumper", "/tmp/qtk/r-1/app", "/tmp/qtk/r-1/.stamp", interval=0
     )
     assert core == "/data/var/dumper/app.core"
-    assert "-nt /tmp/qtk/r-1/.stamp" in fake.calls[0][1]
+    assert "! [ /tmp/qtk/r-1/.stamp -nt /data/var/dumper/app.core ]" in fake.calls[0][1]
     assert len(fake.calls) == 4  # missing, 4096, 8192, 8192 again -> stable
 
 

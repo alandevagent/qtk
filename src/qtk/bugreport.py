@@ -7,13 +7,13 @@ import posixpath
 import tempfile
 import time
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from qtk import __version__
+from qtk import __version__, cores
 from qtk.cores import SAFE_NAME_RE, find_dump_dir, list_cores
 from qtk.device import PIDIN_COMMAND, slog2info_command
 from qtk.errors import QtkError
@@ -35,6 +35,7 @@ COMMANDS: tuple[tuple[str, str], ...] = (
 
 MAX_CORE_BYTES = 64 * 1024 * 1024
 Progress = Callable[[str], None]
+Backtracer = Callable[[Path, Path], str]
 
 
 @dataclass
@@ -43,6 +44,8 @@ class BugReport:
     commands: list[dict[str, Any]] = field(default_factory=list)
     cores: list[str] = field(default_factory=list)
     skipped_cores: list[str] = field(default_factory=list)
+    backtraces: list[str] = field(default_factory=list)  # cores with a .backtrace.txt
+    backtrace_errors: list[str] = field(default_factory=list)
     dump_dir: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,7 +55,30 @@ class BugReport:
             "dump_dir": self.dump_dir,
             "cores": self.cores,
             "skipped_cores": self.skipped_cores,
+            "backtraces": self.backtraces,
+            "backtrace_errors": self.backtrace_errors,
         }
+
+
+def _backtrace(
+    report: BugReport,
+    core: Path,
+    binaries: Mapping[str, Path],
+    backtracer: Backtracer,
+    progress: Progress,
+) -> str:
+    program = core.name.removesuffix(".core")
+    binary = binaries.get(program)
+    if binary is None:
+        return ""
+    progress(f"backtrace for {core.name} ...")
+    try:
+        text = backtracer(core, binary)
+    except QtkError as exc:
+        report.backtrace_errors.append(f"{core.name}: {exc}")
+        return ""
+    report.backtraces.append(core.name)
+    return text
 
 
 def _try_run(transport: Transport, command: str) -> RunResult | QtkError:
@@ -69,7 +95,14 @@ def collect(
     include_cores: bool = True,
     max_core_bytes: int = MAX_CORE_BYTES,
     progress: Progress = lambda _msg: None,
+    binaries: Mapping[str, Path] | None = None,
+    backtracer: Backtracer = cores.backtrace,
 ) -> BugReport:
+    """Collect the target's state into `out`.
+
+    `binaries` maps program names to local unstripped binaries: a core named <program>.core
+    then gets a gdb backtrace next to it in the zip. A failed backtrace is noted, never fatal.
+    """
     report = BugReport(path=out)
     outputs: dict[str, str] = {}
     # Each command is its own ssh connection: run a few at once, report them in order.
@@ -133,6 +166,9 @@ def collect(
                 path = core_dir / name
                 if path.exists():
                     zf.write(path, f"cores/{name}")
+                    text = _backtrace(report, path, binaries or {}, backtracer, progress)
+                    if text:
+                        zf.writestr(f"cores/{name}.backtrace.txt", text + "\n")
             manifest = {
                 "tool": f"qtk {__version__}",
                 "created": time.strftime("%Y-%m-%dT%H:%M:%S%z"),

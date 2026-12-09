@@ -1,6 +1,8 @@
 # Build the ringbuf test for a QNX 8.0 target with qcc (source qnxsdp-env.sh first).
 #   make                 normal build
 #   make COVERAGE=1      instrumented build for `qtk cov run` / `qtk cov report`
+#   make GTEST=1         also the GoogleTest version, for `qtk test`
+#                        (run scripts/fetch-test-frameworks.sh first)
 #   make VARIANT=gcc_ntoaarch64le   another target CPU (untested here)
 QCC     ?= qcc
 VARIANT ?= gcc_ntox86_64
@@ -15,13 +17,24 @@ CFLAGS  += -fprofile-arcs -ftest-coverage
 LDFLAGS += -fprofile-arcs
 endif
 
-all: $(BUILD)/test_ringbuf
+TARGETS := $(BUILD)/test_ringbuf
+ifeq ($(GTEST),1)
+QPP        ?= q++
+GTEST_DIR  ?= $(HOME)/.cache/qtk/googletest
+TARGETS    += $(BUILD)/gtest_ringbuf
+endif
+
+all: $(TARGETS)
 
 $(BUILD)/%.o: %.c ringbuf.h | $(BUILD)
 	$(QCC) $(CFLAGS) -c $< -o $@
 
 $(BUILD)/test_ringbuf: $(BUILD)/ringbuf.o $(BUILD)/test_ringbuf.o
 	$(QCC) $(LDFLAGS) -o $@ $^
+
+$(BUILD)/gtest_ringbuf: gtest_ringbuf.cpp $(BUILD)/ringbuf.o
+	$(QPP) $(CFLAGS) -std=gnu++17 -I$(GTEST_DIR)/googletest/include -o $@ $^ \
+		$(LDFLAGS) -L$(GTEST_DIR)/qnx-$(VARIANT) -lgtest_main -lgtest -lregex
 
 $(BUILD):
 	mkdir -p $@

@@ -59,7 +59,8 @@ def parse(text: str, *, default_suite: str) -> list[Case]:
     except ET.ParseError as exc:
         raise QtkError(f"test report is not valid XML: {exc}") from None
     cases: list[Case] = []
-    for suite in [root, *root.iter("testsuite")]:
+    # <testsuites><testsuite>... (GoogleTest, Catch2) or a bare <testsuite> (CppUTest).
+    for suite in list(root.iter("testsuite")) or [root]:
         for case in suite.findall("testcase"):
             cases.append(_case(case, suite.get("name") or default_suite))
     return cases
@@ -73,7 +74,7 @@ def _case(element: ET.Element, suite_name: str) -> Case:
         if child is not None:
             status = kind  # type: ignore[assignment]  # kind is one of the Status literals
             message = child.get("message", "")
-            detail = child.text or ""
+            detail = (child.text or "").strip()
             break
     # GoogleTest marks skipped tests with result="skipped" (and status="notrun" for disabled).
     if status == "passed" and element.get("result") == "skipped":

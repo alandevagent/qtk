@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from .test_device_e2e import qtk
+from tests.e2e.helpers import qtk
 
 pytestmark = pytest.mark.e2e
 

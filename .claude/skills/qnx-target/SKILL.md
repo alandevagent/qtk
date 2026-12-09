@@ -107,3 +107,16 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   UBSan only prints `file:line:col: runtime error: …` and keeps going (exit 0) unless `halt_on_error=1`.
   Frames look like `#0 0x8049538  (/path/prog+0x1538)`; `addr2line -e prog 0x1538` resolves the offset.
   Fixtures: `asan_uaf.txt`, `asan_overflow.txt`, `ubsan_signed.txt`.
+
+### File times and `-nt` (verified Dec 9)
+- `test`'s `-nt` compares whole seconds on QNX 8.0: a file written in the same second as a stamp is
+  **not** newer than it. To find a core written since a run started use
+  `[ -f core ] && ! [ stamp -nt core ]` (core not older than the stamp).
+
+### Test frameworks (verified Dec 9)
+- GoogleTest v1.15.2 builds with `q++ -Vgcc_ntox86_64 -std=gnu++17` from its two sources
+  (`gtest-all.cc`, `gtest_main.cc`), no cmake. Test programs must link **`-lregex`** (QNX keeps
+  POSIX regcomp/regexec in libregex). The SDK archiver is `x86_64-pc-nto-qnx8.0.0-ar`
+  (there is no `ntox86_64-ar`).
+- Catch2 v2.13.10 single header works with q++ as is. `-r junit -o FILE` writes JUnit XML.
+- Real reports: `tests/fixtures/gtest_mixed.xml`, `tests/fixtures/catch2_mixed.xml`.

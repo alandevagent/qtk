@@ -1,0 +1,108 @@
+"""End-to-end: `qtk test`, `qtk backtrace` and `bugreport --binary` on a real QNX 8.0 target.
+
+GoogleTest/Catch2 cases need scripts/fetch-test-frameworks.sh to have run (they skip if not).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import time
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from tests.e2e.helpers import C_DIR, QCC_ARGS, REPO, qtk
+
+pytestmark = pytest.mark.e2e
+
+CACHE = Path(os.environ.get("QTK_CACHE", Path.home() / ".cache" / "qtk"))
+GTEST = CACHE / "googletest"
+CATCH2 = CACHE / "catch2" / "single_include"
+
+
+@pytest.fixture(scope="module")
+def bins(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    if shutil.which("qcc") is None:
+        pytest.skip("qcc not on PATH; source qnxsdp-env.sh first")
+    out = tmp_path_factory.mktemp("gates")
+    buggy = REPO / "examples" / "buggy"
+    subprocess.run(
+        [*QCC_ARGS, "-O0", "-g", "-o", str(out / "crashy"), str(buggy / "crashy.c")], check=True
+    )
+    subprocess.run([*QCC_ARGS, "-g", "-o", str(out / "hang"), str(C_DIR / "hang.c")], check=True)
+    qpp = ["q++", "-Vgcc_ntox86_64", "-std=gnu++17", "-g"]
+    if (GTEST / "qnx-gcc_ntox86_64" / "libgtest_main.a").exists():
+        subprocess.run(
+            [
+                *qpp,
+                f"-I{GTEST}/googletest/include",
+                "-o",
+                str(out / "gtest_mixed"),
+                str(C_DIR / "gtest_mixed.cpp"),
+                f"-L{GTEST}/qnx-gcc_ntox86_64",
+                "-lgtest_main",
+                "-lgtest",
+                "-lregex",
+            ],
+            check=True,
+        )
+    if CATCH2.exists():
+        subprocess.run(
+            [
+                *qpp,
+                "-O1",
+                f"-I{CATCH2}",
+                "-o",
+                str(out / "catch2_mixed"),
+                str(C_DIR / "catch2_mixed.cpp"),
+            ],
+            check=True,
+        )
+    return out
+
+
+def test_test_reports_crash_hang_and_frameworks(bins: Path, tmp_path: Path) -> None:
+    programs = [bins / "crashy", bins / "hang"]
+    programs += [bins / n for n in ("gtest_mixed", "catch2_mixed") if (bins / n).exists()]
+    junit = tmp_path / "junit.xml"
+    started = time.monotonic()
+    result = qtk("test", "--json", "--timeout", "3", "--junit", str(junit), *map(str, programs))
+    assert result.returncode == 1, result.stderr
+    assert time.monotonic() - started < 60
+    data = json.loads(result.stdout)
+    by_name = {b["binary"]: b for b in data["binaries"]}
+
+    crash = by_name["crashy"]
+    assert crash["signal"] == "SIGSEGV"
+    assert "parse_header" in crash["backtrace"] and "crashy.c:8" in crash["backtrace"]
+    assert by_name["hang"]["timed_out"]
+    assert json.loads(qtk("ps", "--json", "hang").stdout) == []  # killed on the target too
+
+    if "gtest_mixed" in by_name:
+        statuses = [c["status"] for c in by_name["gtest_mixed"]["cases"]]
+        assert statuses == ["passed", "failed", "skipped"]
+    if "catch2_mixed" in by_name:
+        assert [c["status"] for c in by_name["catch2_mixed"]["cases"]] == ["passed", "failed"]
+    assert junit.read_text(encoding="utf-8").startswith("<?xml")
+    leftovers = qtk("shell", "ls /tmp/qtk").stdout.split()
+    assert not [d for d in leftovers if d.startswith("r-")]  # staging folders removed
+
+
+def test_bugreport_and_backtrace_symbolise_a_core(bins: Path, tmp_path: Path) -> None:
+    assert qtk("run", str(bins / "crashy")).returncode == 128 + 11
+    time.sleep(2)  # dumper writes the core asynchronously
+    out = tmp_path / "report.zip"
+    report = qtk("bugreport", "--json", "-o", str(out), "--binary", str(bins / "crashy"))
+    assert report.returncode == 0, report.stderr
+    assert "crashy.core" in json.loads(report.stdout)["backtraces"]
+    with zipfile.ZipFile(out) as zf:
+        assert "parse_header" in zf.read("cores/crashy.core.backtrace.txt").decode()
+        core = tmp_path / "crashy.core"
+        core.write_bytes(zf.read("cores/crashy.core"))
+    bt = qtk("backtrace", str(core), str(bins / "crashy"))
+    assert bt.returncode == 0, bt.stderr
+    assert "#2" in bt.stdout and "main" in bt.stdout

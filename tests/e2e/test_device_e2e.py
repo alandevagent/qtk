@@ -21,27 +21,9 @@ from pathlib import Path
 
 import pytest
 
+from tests.e2e.helpers import C_DIR, QCC_ARGS, qtk
+
 pytestmark = pytest.mark.e2e
-
-C_DIR = Path(__file__).parent / "c"
-QCC_ARGS = ["qcc", "-Vgcc_ntox86_64", "-Wall"]
-
-
-def qtk(*args: str, timeout: float = 120) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, "-m", "qtk", *args],
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        check=False,
-    )
-
-
-@pytest.fixture(scope="session", autouse=True)
-def target_ready() -> None:
-    check = qtk("target", "check", timeout=30)
-    if check.returncode != 0:
-        pytest.skip(f"no QNX target reachable: {check.stderr.strip()}")
 
 
 @pytest.fixture(scope="session")

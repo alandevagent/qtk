@@ -320,3 +320,41 @@ def test_bugreport_never_copies_core_names_that_could_escape(tmp_path: Path) -> 
     assert len(report.skipped_cores) == 3
     assert all("unusual file name" in s for s in report.skipped_cores)
     assert [c[1] for c in fake.calls if c[0] == "pull"] == ["/data/var/dumper/ok.core"]
+
+
+def test_bugreport_adds_backtraces_for_known_binaries(tmp_path: Path) -> None:
+    binary = tmp_path / "crashy"
+    binary.write_bytes(b"\x7fELF")
+
+    def backtracer(core: Path, local: Path) -> str:
+        assert core.name == "crashy.core" and local == binary
+        return "#0  parse_header (packet=0x0) at crashy.c:8"
+
+    fake = FakeTransport(responder=qnx_responder, on_pull=lambda _r, p: p.write_bytes(b"core"))
+    out = tmp_path / "r.zip"
+    report = bugreport.collect(
+        fake, out, max_core_bytes=2**24, binaries={"crashy": binary}, backtracer=backtracer
+    )
+    assert report.backtraces == ["crashy.core"]
+    with zipfile.ZipFile(out) as zf:
+        assert "parse_header" in zf.read("cores/crashy.core.backtrace.txt").decode()
+
+
+def test_bugreport_backtrace_failure_is_noted_not_fatal(tmp_path: Path) -> None:
+    def broken(_core: Path, _binary: Path) -> str:
+        raise QtkError("gdb could not read crashy.core: bad")
+
+    fake = FakeTransport(responder=qnx_responder, on_pull=lambda _r, p: p.write_bytes(b"core"))
+    report = bugreport.collect(
+        fake, tmp_path / "r.zip", binaries={"crashy": tmp_path}, backtracer=broken
+    )
+    assert report.cores == ["crashy.core"]
+    assert report.backtraces == []
+    assert report.backtrace_errors == ["crashy.core: gdb could not read crashy.core: bad"]
+
+
+def test_backtrace_command_needs_both_files(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["backtrace", str(tmp_path / "x.core"), str(tmp_path / "x")]) == 1
+    assert "no such file" in capsys.readouterr().err

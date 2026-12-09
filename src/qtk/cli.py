@@ -12,7 +12,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from qtk import __version__, bugreport, coverage, device, parsers
+from qtk import __version__, bugreport, cores, coverage, device, junit, parsers, testing
 from qtk.errors import QtkError
 from qtk.target import Target, TargetStore
 from qtk.transport import SshTransport, Transport
@@ -111,14 +111,8 @@ def cmd_pull(args: argparse.Namespace, store: TargetStore, make: TransportFactor
 
 def _run_options(args: argparse.Namespace) -> device.RunOptions:
     """RunOptions from the flags shared by `run` and `cov run`."""
-    env: dict[str, str] = {}
-    for item in args.env or ():
-        name, sep, value = item.partition("=")
-        if not sep:
-            raise QtkError(f"--env expects NAME=VALUE, got {item!r}")
-        env[name] = value
     return device.RunOptions(
-        args=args.args, env=env, cwd=args.cwd, keep=args.keep, timeout=args.timeout
+        args=args.args, env=_env(args.env), cwd=args.cwd, keep=args.keep, timeout=args.timeout
     )
 
 
@@ -132,6 +126,88 @@ def cmd_run(args: argparse.Namespace, store: TargetStore, make: TransportFactory
             {"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
         )
     return result.returncode
+
+
+# -- test -----------------------------------------------------------------------
+
+# Commands whose program arguments come after `--` (they take several binaries).
+_DASHDASH_COMMANDS = frozenset({"test"})
+
+
+def _env(items: Sequence[str] | None) -> dict[str, str]:
+    env: dict[str, str] = {}
+    for item in items or ():
+        name, sep, value = item.partition("=")
+        if not sep:
+            raise QtkError(f"--env expects NAME=VALUE, got {item!r}")
+        env[name] = value
+    return env
+
+
+def cmd_test(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    target = store.resolve(args.target)
+    options = testing.TestOptions(
+        framework=args.framework,
+        args=args.program_args,
+        env=_env(args.env),
+        timeout=args.timeout,
+        backtrace=not args.no_backtrace,
+    )
+
+    def progress(message: str) -> None:
+        if not args.json:
+            print(message, file=sys.stderr)
+
+    results = testing.run_tests(
+        make(target),
+        [Path(b) for b in args.binaries],
+        options,
+        backtracer=lambda core, binary: cores.backtrace(core, binary, gdb=args.gdb),
+        progress=progress,
+    )
+    cases = testing.all_cases(results)
+    if args.junit:
+        junit.write(Path(args.junit), cases, name=f"qtk test on {target.name}")
+    totals = junit.summary(cases)
+    passed = all(r.passed for r in results)
+    if args.json:
+        _print_json(
+            {"passed": passed, "summary": totals, "binaries": [r.to_dict() for r in results]}
+        )
+    else:
+        _print_test_results(results)
+        failed = totals["failures"] + totals["errors"]
+        print(
+            f"\n{'PASSED' if passed else 'FAILED'}: {_plural(totals['tests'], 'test')}, "
+            f"{failed} failed, {totals['skipped']} skipped, "
+            f"in {_plural(len(results), 'binary', 'binaries')}"
+            + (f"; JUnit report: {args.junit}" if args.junit else "")
+        )
+    return 0 if passed else 1
+
+
+def _plural(n: int, word: str, many: str = "") -> str:
+    return f"{n} {word}" if n == 1 else f"{n} {many or word + 's'}"
+
+
+def _print_test_results(results: Sequence[testing.BinaryResult]) -> None:
+    for result in results:
+        counts = junit.summary(result.cases)
+        bad = counts["failures"] + counts["errors"]
+        mark = "PASS" if result.passed else "FAIL"
+        print(
+            f"{mark}  {result.binary}  [{result.framework}]  {_plural(counts['tests'], 'test')}, "
+            f"{bad} failed, {counts['skipped']} skipped  ({result.seconds:.1f}s)"
+        )
+        for case in result.cases:
+            if case.status not in ("failed", "error"):
+                continue
+            headline = case.message.splitlines()[0] if case.message else case.status
+            print(f"  x {case.suite}.{case.name}: {headline}")
+            for line in case.detail.splitlines()[:30]:
+                print(f"      {line}")
+        for note in result.notes:
+            print(f"  note: {note}")
 
 
 # -- ps -------------------------------------------------------------------------
@@ -281,6 +357,8 @@ def cmd_bugreport(args: argparse.Namespace, store: TargetStore, make: TransportF
         include_cores=not args.no_cores,
         max_core_bytes=args.max_core_mb * 1024 * 1024,
         progress=progress,
+        binaries=_symbol_files(args.binary or [], args.symbols),
+        backtracer=lambda core, binary: cores.backtrace(core, binary, gdb=args.gdb),
     )
     failed = [c for c in report.commands if c["exit_code"] != 0]
     lines = [f"wrote {out}"]
@@ -293,7 +371,37 @@ def cmd_bugreport(args: argparse.Namespace, store: TargetStore, make: TransportF
         lines.append("  core dumps: dumper not running or has no -d directory")
     if report.skipped_cores:
         lines.append(f"  skipped: {', '.join(report.skipped_cores)}")
+    if report.backtraces:
+        lines.append(f"  backtraces: {', '.join(report.backtraces)}")
+    for error in report.backtrace_errors:
+        lines.append(f"  no backtrace: {error}")
     _emit(args, report.to_dict(), "\n".join(lines))
+    return 0
+
+
+def _symbol_files(binaries: list[str], symbols: str | None) -> dict[str, Path]:
+    """Program name -> local binary, from --binary files and the files in --symbols DIR."""
+    found: dict[str, Path] = {}
+    if symbols:
+        folder = Path(symbols)
+        if not folder.is_dir():
+            raise QtkError(f"no such directory: {folder}")
+        found |= {p.name: p for p in folder.iterdir() if p.is_file()}
+    for name in binaries:
+        path = Path(name)
+        if not path.is_file():
+            raise QtkError(f"no such file: {path}")
+        found[path.name] = path
+    return found
+
+
+def cmd_backtrace(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    core, binary = Path(args.core), Path(args.binary)
+    for path in (core, binary):
+        if not path.is_file():
+            raise QtkError(f"no such file: {path}")
+    text = cores.backtrace(core, binary, gdb=args.gdb)
+    _emit(args, {"core": str(core), "binary": str(binary), "backtrace": text}, text)
     return 0
 
 
@@ -441,6 +549,30 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run.set_defaults(func=cmd_run)
 
+    test = sub.add_parser(
+        "test",
+        parents=[common],
+        help="run test binaries on the target; JUnit report, crash backtraces",
+        description="Arguments after `--` are passed to every test binary.",
+    )
+    test.add_argument("binaries", nargs="+", metavar="BINARY")
+    test.add_argument(
+        "--framework",
+        choices=testing.FRAMEWORKS,
+        default="auto",
+        help="how to read results (default: detect GoogleTest/Catch2/CppUTest, else exit code)",
+    )
+    test.add_argument("--junit", metavar="FILE", help="write a merged JUnit XML report")
+    test.add_argument(
+        "--timeout", type=float, default=300.0, help="seconds per binary, enforced on the target"
+    )
+    test.add_argument(
+        "-e", "--env", action="append", help="NAME=VALUE for the programs (repeatable)"
+    )
+    test.add_argument("--no-backtrace", action="store_true", help="don't fetch cores of crashes")
+    test.add_argument("--gdb", help="gdb for backtraces (default: the SDK's, e.g. ntox86_64-gdb)")
+    test.set_defaults(func=cmd_test, program_args=[])
+
     cov = sub.add_parser("cov", help="code coverage of programs run on the target")
     csub = cov.add_subparsers(dest="cov_command", required=True, metavar="ACTION")
     crun = csub.add_parser(
@@ -474,6 +606,14 @@ def build_parser() -> argparse.ArgumentParser:
     creset.add_argument("--build-dir", default=".")
     creset.set_defaults(func=cmd_cov_reset)
 
+    bt = sub.add_parser(
+        "backtrace", parents=[common], help="stack of a QNX core dump (SDK gdb, on the host)"
+    )
+    bt.add_argument("core", help="core file, e.g. from qtk bugreport or /data/var/dumper")
+    bt.add_argument("binary", help="the unstripped binary that crashed")
+    bt.add_argument("--gdb", help="gdb to use (default: the SDK's, e.g. ntox86_64-gdb)")
+    bt.set_defaults(func=cmd_backtrace)
+
     ps = sub.add_parser("ps", parents=[common], help="processes and threads (pidin)")
     ps.add_argument("name", nargs="?", help="only processes whose name or path contains this")
     view = ps.add_mutually_exclusive_group()
@@ -503,6 +643,13 @@ def build_parser() -> argparse.ArgumentParser:
     bug.add_argument("-o", "--output", help="zip file (default: bugreport-<target>-<time>.zip)")
     bug.add_argument("--no-cores", action="store_true", help="don't copy core dumps")
     bug.add_argument(
+        "--binary",
+        action="append",
+        help="unstripped local binary; its core gets a gdb backtrace (repeatable)",
+    )
+    bug.add_argument("--symbols", metavar="DIR", help="folder of unstripped binaries, by name")
+    bug.add_argument("--gdb", help="gdb to use (default: the SDK's, e.g. ntox86_64-gdb)")
+    bug.add_argument(
         "--max-core-mb",
         type=int,
         default=bugreport.MAX_CORE_BYTES // 2**20,
@@ -519,7 +666,16 @@ def main(
     store: TargetStore | None = None,
     transport_factory: TransportFactory = SshTransport,
 ) -> int:
-    args = build_parser().parse_args(argv)
+    words = list(sys.argv[1:] if argv is None else argv)
+    program_args: list[str] | None = None
+    # `qtk test a b -- --flag`: what follows `--` goes to the programs, never to argparse
+    # (whose handling of `--` differs between Python versions).
+    if words and words[0] in _DASHDASH_COMMANDS and "--" in words:
+        cut = words.index("--")
+        words, program_args = words[:cut], words[cut + 1 :]
+    args = build_parser().parse_args(words)
+    if program_args is not None:
+        args.program_args = program_args
     try:
         return int(args.func(args, store or TargetStore.load(), transport_factory))
     except QtkError as exc:
