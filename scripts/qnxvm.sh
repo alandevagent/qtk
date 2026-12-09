@@ -14,7 +14,8 @@ case "$ARCH" in
 esac
 VM_DIR="${QNX_VM_DIR:-$HOME/qnx_vm$SUFFIX}"
 KEY="${QNX_SSH_KEY:-$HOME/.ssh/id_ed25519}"
-RAM="${QNX_VM_RAM:-6G}" # ASan needs >= 3 GB; AFL++ with ASan runs two ASan processes of ~1.8 GB each
+CPUS="${QNX_VM_CPUS:-4}" # mkqnximage allows up to 4; parallel fuzzing campaigns use them
+RAM="${QNX_VM_RAM:-8G}" # ASan needs >= 3 GB; AFL++ with ASan runs two ASan processes of ~1.8 GB each
 UNIT="qnxvm$SUFFIX"
 SSH_ALIAS="qnxvm$SUFFIX"
 
@@ -33,7 +34,7 @@ vm_ip() {
 build() {
   [ -f "$KEY" ] || ssh-keygen -q -t ed25519 -N "" -f "$KEY"
   mkdir -p "$VM_DIR"
-  (cd "$VM_DIR" && sdp_env && mkqnximage --type=qemu --arch="$ARCH" --ram="$RAM" --ssh-ident="$KEY.pub" \
+  (cd "$VM_DIR" && sdp_env && mkqnximage --type=qemu --arch="$ARCH" --cpu="$CPUS" --ram="$RAM" --ssh-ident="$KEY.pub" \
     --hostname="qnxvm$SUFFIX" --data-size=512 --noprompt)
 }
 

@@ -26,7 +26,8 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   first time with `mkqnximage --type=qemu --arch=x86_64 --ssh-ident=~/.ssh/id_ed25519.pub --hostname=qnxvm
   --data-size=512` in `/root/qnx_vm`, runs QEMU as systemd unit `qnxvm` (a plain background process dies
   when the WSL session ends), waits for "Startup complete", and writes SSH alias `qnxvm` into `~/.ssh/config`.
-- VM: 2 CPUs, 1 GB RAM, KVM, network via libvirt bridge `virbr0` (192.168.122.0/24, DHCP); IP seen: 192.168.122.242.
+- VM: 4 CPUs, 8 GB RAM (`OPT_CPU`/`OPT_RAM` in `~/qnx_vm/output/options` and `~/qnx_vm/local/options`;
+  qnxvm.sh builds new VMs with `QNX_VM_CPUS`=4, `QNX_VM_RAM`=8G), KVM, network via libvirt bridge `virbr0` (192.168.122.0/24, DHCP); IP seen: 192.168.122.242.
 - Serial console log: `/root/qnx_vm/output/qemu.out`; service log: `journalctl -u qnxvm`.
 - `mkqnximage --getip` needs `arp` (package net-tools, installed).
 - If `virsh net-start default` says "already in use by interface virbr0": `ip link delete virbr0`, start again.
@@ -35,7 +36,10 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - SSH user root, shell `/bin/sh`. `scp` works (both directions verified through qtk).
 - `pidin` and `slog2info` live in `/proc/boot/`. Real output captured in `tests/fixtures/`
   (`pidin.txt`, `slog2info.txt`, help texts). `/usr/lib` does not exist.
-- Writable: `/tmp`, `/data`. `/var/dumps` does NOT exist.
+- Writable: `/tmp` (a link to `/data/var/tmp`), `/data`. `/var/dumps` does NOT exist. `/data` is only
+  ~515 MB (`--data-size=512`): a dumped ASan process (~1.8 GB of memory) or long AFL++ runs fill it, and
+  then afl-fuzz stops with "No space left on device". Use `ulimit -c 0` for ASan replays. (Dec 10)
+- No `pkill`: stop processes by name with `slay -f <name>` (or `kill` the pids from `pidin -F '%a %A'`).
 - Core dumps: `dumper -U 30:30 -d /data/var/dumper -M 1000 -D cores` → cores in **`/data/var/dumper`**.
 
 - `ls -l` prints ISO dates: `-rw-r-----  1 0 30 1658880 2026-12-09 10:50 crashy.core` (fixture `ls_dumper.txt`).
@@ -103,9 +107,10 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   them, so push them to e.g. `/tmp/qtk/lib` and set `LD_LIBRARY_PATH`.
 - Every ASan process takes about 1.8 GB of RAM as soon as it starts, whatever `ASAN_OPTIONS` say
   (measured Dec 10 with `pidin info` FreeMem). AFL++ with ASan keeps two alive (fork server + child), so
-  the VM now runs with 6G; at 4G `fork()` failed with ENOMEM after a while.
+  at 4G `fork()` failed with ENOMEM after a while. Memory comes back as soon as a process exits. Run only
+  one ASan process tree at a time even on 8G: a concurrent ASan replay killed an ASan campaign.
 - ASan on QNX needs **≥ 3 GB RAM** ("This sanitizer needs at least 3G of RAM") and **ASLR off**: run it as
-  `on -ad ./prog`. The VM runs with `OPT_RAM='6G'` in `~/qnx_vm/local/options` (qnxvm.sh builds new VMs with 6G).
+  `on -ad ./prog`. The VM runs with `OPT_RAM='8G'`.
 - Reports go to stderr (same text as `log_path` files); `ASAN_OPTIONS=exitcode=86` marks ASan findings.
   UBSan only prints `file:line:col: runtime error: …` and keeps going (exit 0) unless `halt_on_error=1`.
   Frames look like `#0 0x8049538  (/path/prog+0x1538)`; `addr2line -e prog 0x1538` resolves the offset.
@@ -160,3 +165,13 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   with "Host file 'startup-qemu-virt' not available" (the SDK has only x86 startups; the QEMU
   aarch64 BSP must be installed from QNX Software Center). `scripts/qnxvm.sh` takes
   `QNX_VM_ARCH=aarch64le` for when it is.
+- `qcc -fsanitize=address` compiles but does not link libasan; AFL++ patch 0005 makes `afl-cc` add
+  `-lasan`/`-lubsan` for QNX. With `afl-cc` in GCC-plugin mode `-fsanitize=fuzzer` links libAFLDriver.a;
+  give it only at link time (GCC rejects `-fsanitize=fuzzer-no-link`).
+- C++ with ASan: QNX's libc++ headers (LLVM 16) call
+  `__sanitizer_annotate_double_ended_contiguous_container` from `std::deque`, which GCC 12's libasan
+  lacks, so links fail. A no-op definition fixes it (aflplusplus-qnx `targets/libcxx-asan-shim.c`).
+- QNX libc has no `getrandom`, `arc4random_buf` or `getentropy`; `/dev/urandom` exists.
+- `qcc -c -o x.o` treats `-l` flags as input files; and `qcc -c a/x.c b/x.c` writes both to `x.o`.
+- The SDK has `ntox86_64-ar`, `ntox86_64-addr2line`, `ntox86_64-gdb` (reads dumper cores with
+  `set sysroot $QNX_TARGET/x86_64`).
