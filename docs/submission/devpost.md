@@ -1,7 +1,7 @@
 # Devpost submission draft — qtk (QNX Target Kit)
 
-Paste each section into the matching Devpost field. Replace `REPO_URL` and `VIDEO_URL` once
-they exist.
+Paste each section into the matching Devpost field. Replace `REPO_URL`, `VIDEO_URL`,
+`CODELAB_PR_URL` and `AFL_REPO_URL` once they exist.
 
 ---
 
@@ -9,8 +9,8 @@ they exist.
 qtk — QNX Target Kit
 
 ## Elevator pitch (one line, ≤ 200 characters)
-adb-style host CLI for QNX 8.0, plus CI gates for code running on the target: tests with JUnit
-and crash backtraces, coverage, librcheck leaks and AddressSanitizer.
+adb-style host CLI for QNX 8.0, plus CI gates for code running on the target: tests with
+crash backtraces, coverage, librcheck leaks, AddressSanitizer and AFL++ fuzzing.
 
 ## Category
 Developer Tooling & Host Tools
@@ -49,9 +49,16 @@ qtk is a single command-line tool on your host that talks to a QNX 8.0 target ov
   with its allocation stack resolved to source lines (`make_label (leaky.c:9)`).
 - `qtk sanitize`: runs an ASan/UBSan build on QNX (runtimes copied over, `on -ad` for ASLR)
   and reports findings with source lines.
+- `qtk fuzz`: runs AFL++ ported to QNX (our other entry) on the target for a set time,
+  brings the crashes home, replays each under ASan and groups them by source line
+  (`stack-buffer-overflow WRITE at parse (fuzzme.c:26)`); exit 1 and JUnit for CI.
+- `qtk doctor`: checks SSH, the QNX release, free memory for ASan, `/tmp` space, `dumper`,
+  `librcheck` and the SDK tools for the target's CPU, and says how to fix each gap and which
+  commands it affects.
 - `qtk backtrace`, `qtk bugreport --symbols`: readable stacks for core dumps.
 - `qtk forward` / `qtk reverse`: port tunnels, like `adb forward`.
-- `scripts/ci-gate.sh` and a GitHub Actions workflow for a self-hosted runner: all four gates,
+- `scripts/ci-gate.sh` and a GitHub Actions workflow for a self-hosted runner: the four
+  original gates,
   with JUnit, Cobertura and HTML reports.
 
 Every command has `--json` output, and every gate exits 1 when it fails.
@@ -66,15 +73,20 @@ Every command has `--json` output, and every gate exits 1 when it fails.
 - `src/qtk/memcheck.py`: a command-line front end for QNX's `librcheck`: it parses the trace
   that QNX's docs say is too cryptic to read by hand (format captured from real runs).
 - `src/qtk/sanitize.py`: ASan/UBSan on QNX: SDK runtimes pushed, `on -ad`, 3 GB RAM check.
+- `src/qtk/fuzz.py`: AFL++ on the target: `on -ad` for ASan builds, crash files renamed
+  (`:` cannot exist on Windows), replays without core dumps (ASan processes are about 1.8 GB
+  on QNX), and a restart when the fork server is lost in the first second.
+- `src/qtk/doctor.py`: reads `pidin info`, `df -k` (no header on QNX), `dumper`'s command line
+  and the target's library path (`getconf _CS_LIBPATH`).
 - `src/qtk/parsers.py`: parsers for `pidin -F`, `slog2info` (including live-mode markers and
   multi-buffer sets), librcheck and sanitizer reports, tested against output captured from a
   real QNX 8.0 target (`tests/fixtures/`).
 - `src/qtk/device.py`, `src/qtk/bugreport.py`: QNX behaviours found on the real target, such as
   a recently run binary that can't be overwritten, `dumper`'s core directory, and ISO dates in
   QNX's `ls`.
-- `examples/ringbuf` (coverage, GoogleTest) and `examples/buggy` (crash, leak, memory errors),
-  built with `qcc`/`q++`.
-- `tests/e2e/`: 17 end-to-end tests that run against a real QNX 8.0 VM.
+- `examples/ringbuf` (coverage, GoogleTest), `examples/buggy` (crash, leak, memory errors) and
+  `examples/fuzzme` (a planted overflow for `qtk fuzz`), built with `qcc`/`q++`.
+- `tests/e2e/`: 19 end-to-end tests that run against a real QNX 8.0 VM.
 - `.claude/skills/qnx-target/SKILL.md`: every QNX fact qtk relies on, as verified on the VM.
 
 ### How we built it
@@ -92,7 +104,7 @@ Every command has `--json` output, and every gate exits 1 when it fails.
   - `librcheck` only records leak stacks with `MALLOC_START_TRACING=1`;
   - ASan needs ASLR off (`on -ad`) and at least 3 GB of RAM; qcc doesn't add `-lasan -lubsan`;
   - `test -nt` compares whole seconds.
-- **Engineering:** mypy --strict and ruff; 150+ unit tests with a fake transport; CI on
+- **Engineering:** mypy --strict and ruff; 177 unit tests with a fake transport; CI on
   Windows and Linux; code review and security review before release. Output from the target
   is treated as untrusted (size caps, no XML DOCTYPEs, gdb with auto-load off).
 - **Built with Claude Code:**
@@ -122,6 +134,8 @@ Every command has `--json` output, and every gate exits 1 when it fails.
   coverage and the gate fails. The full suite, accumulated on the target, reaches 96% and passes.
 - Four gates on real QNX in one command: a crash reported with its source line, a leak with
   its allocation stack, a use-after-free and a signed overflow with theirs.
+- Fuzzing as a fifth gate: `qtk fuzz` finds the planted overflow in `examples/fuzzme` within
+  a minute and reports it at `fuzzme.c:26`, ready for JUnit.
 - A codelab in the qnx/codelabs format that we followed step by step on a fresh setup.
 
 ### What we learned
@@ -130,19 +144,21 @@ GCC sanitizers behave in practice, and how to drive them from a host tool.
 
 ### What's next for qtk
 - Verify the `cargo` runner setup (documented, `runner = ["qtk", "run"]`) with a Rust toolchain.
-- aarch64 targets such as Raspberry Pi 5 (tool names already follow the binary's architecture).
+- aarch64 targets such as Raspberry Pi 5 (tool names already follow the binary's architecture,
+  and `qtk doctor` picks the SDK tools from the target's CPU).
 - A native Windows QEMU launcher.
 - Run the gate workflow on a hosted QNX VM runner.
 
 ## Built with
-python, qnx, qnx-sdp-8.0, qcc, gcov, gcovr, gdb, librcheck, addresssanitizer, googletest, catch2, openssh, qemu, wsl, github-actions, claude-code
+python, qnx, qnx-sdp-8.0, qcc, gcov, gcovr, gdb, librcheck, addresssanitizer, aflplusplus, googletest, catch2, openssh, qemu, wsl, github-actions, claude-code
 
 ## Links
 - Code: REPO_URL (Apache-2.0)
 - Video: VIDEO_URL
 - Codelab PR: CODELAB_PR_URL
+- AFL++ for QNX (our other entry, used by `qtk fuzz`): AFL_REPO_URL
 
 ## Note on QNX results
 All figures above are about our own example code (test counts, coverage of `ringbuf.c`, the
-bugs planted in `examples/buggy`). We publish no performance or functional evaluations of QNX
+bugs planted in `examples/buggy` and `examples/fuzzme`). We publish no performance or functional evaluations of QNX
 itself.

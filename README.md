@@ -3,14 +3,15 @@
 One host-side command for working with a **QNX 8.0** target over SSH: run programs, read the
 system log, see processes and who is blocked on whom, grab a bug report, tunnel ports, and run
 **quality gates on your own code while it runs on QNX**: unit tests with JUnit output and crash
-backtraces, code coverage, memory leaks (QNX's librcheck) and AddressSanitizer/UBSan, each one a
-CI gate.
+backtraces, code coverage, memory leaks (QNX's librcheck), AddressSanitizer/UBSan and fuzzing
+with AFL++, each one a CI gate. `qtk doctor` checks the setup.
 
 ```
 $ qtk test --junit junit.xml build/gtest_ringbuf build/crashy    # runs on the QNX target
 $ qtk cov run build/test_ringbuf && qtk cov report --build-dir build --fail-under 90
 $ qtk memcheck --fail-on-leak build/leaky
 $ qtk sanitize build-san/overflow -- uaf
+$ qtk fuzz build/fuzz_parser --seeds seeds/ --time 600 --junit fuzz.xml
 ```
 
 Built for the QNX Global Hackathon, category **Developer Tooling & Host Tools**. Apache-2.0.
@@ -274,13 +275,53 @@ HTML report: build/coverage/index.html
 [exit 0]
 ```
 
-The test suite has 17 end-to-end tests that run against the real target (`pytest -m e2e`):
+Fuzzing `examples/fuzzme` for 30 seconds, and `qtk doctor` on the same setup:
+
+```
+$ qtk fuzz fuzzme --seeds seeds --time 30
+copying afl-fuzz, the target and the seeds
+fuzzing fuzzme for 30s
+copying the results back
+replaying 1 crash(es)
+run_time 30, ..., corpus_count 6, edges_found 11, saved_crashes 1
+
+1 crash: AddressSanitizer: stack-buffer-overflow WRITE at parse (.../fuzzme.c:26)
+  at libasan.so.8+0x2833d
+  at parse (.../fuzzme.c:26)
+  at ExecuteFilesOnyByOne (.../utils/aflpp_driver/aflpp_driver.c:300)
+  ...
+  e.g. fuzz-fuzzme/crashes/id_000000,sig_06,src_000004,time_1441,execs_14049,op_havoc,rep_32
+1 input timed out: fuzz-fuzzme/hangs
+
+FAILED: 1 crash; results in fuzz-fuzzme
+[exit 1]
+
+$ qtk doctor
+ok    target     vm (qnxvm)
+ok    ssh        root@qnxvm:22 answers
+ok    qnx        QNX 8.0.0 on X86_64
+ok    memory     7911 MB free of 8191 MB
+ok    disk       473 MB free in /tmp
+ok    dumper     core files go to /data/var/dumper
+ok    librcheck  /system/lib/librcheck.so
+ok    gcov       .../ntox86_64-gcov
+ok    gdb        .../ntox86_64-gdb
+ok    addr2line  .../ntox86_64-addr2line
+ok    libasan    .../target/qnx/x86_64/lib/libasan.so.8
+WARN  afl-fuzz   $QTK_AFL_FUZZ is not set
+                 fix: build afl-fuzz for QNX and point $QTK_AFL_FUZZ at it (or pass --afl-fuzz) (needed by qtk fuzz)
+
+ready: 1 warning
+[exit 0]
+```
+
+The test suite has 19 end-to-end tests that run against the real target (`pytest -m e2e`):
 exit codes and arguments, re-running a binary, a deliberate crash whose core lands in the bug
 report, push/pull round trip, `ps`, live `logs -f` catching a freshly written slog2 entry, the
 coverage gate above, `qtk test` with GoogleTest, Catch2, a crash and a hang (which must be gone
 from `pidin` afterwards), bug report and `backtrace` symbolising a core, the librcheck leak,
-three sanitizer findings and a clean run, and reading the target's SSH banner through
-`qtk forward`. All figures here are about our own example code.
+three sanitizer findings and a clean run, reading the target's SSH banner through
+`qtk forward`, `qtk doctor`, and `qtk fuzz` finding the overflow in `examples/fuzzme`. All figures here are about our own example code.
 
 ## A QNX VM to try it on
 
