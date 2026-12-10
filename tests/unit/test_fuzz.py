@@ -184,3 +184,26 @@ def test_cli(
     assert json.loads(capsys.readouterr().out)["stats"]["edges_found"] == "139"
     with pytest.raises(SystemExit):
         main(["fuzz", str(binary), "--time", "0"], store=store)
+
+
+def test_session_that_loses_its_fork_server_at_the_start_is_restarted(tmp_path: Path) -> None:
+    binary, afl, _ = files(tmp_path, asan=False)
+    fake = campaign()
+    starts: list[str] = []
+    early = STATS.replace("run_time          : 60", "run_time          : 0")
+
+    def responder(cmd: str) -> RunResult:
+        if "./afl-fuzz" in cmd:
+            starts.append(cmd)
+        if cmd.startswith("cat "):
+            return RunResult(0, early if len(starts) == 1 else STATS)
+        if cmd.startswith("grep -c "):
+            assert "fork server" in cmd
+            return RunResult(0, "1\n")
+        return RunResult(0)
+
+    fake.responder = responder
+    result = fuzz.run(fake, binary, afl, tmp_path / "out", fuzz.FuzzOptions())
+    assert len(starts) == 2 and result.stats["run_time"] == "60"
+    assert any(c[1].startswith("rm -rf ") and c[1].endswith("/out") for c in fake.calls)
+    assert result.notes == ["afl-fuzz lost its fork server at the start; started again"]

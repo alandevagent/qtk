@@ -24,6 +24,8 @@ from qtk.errors import QtkError
 from qtk.transport import Transport, quote
 
 DEFAULT_REPLAY = 20
+START_ATTEMPTS = 3
+FORKSERVER_LOST = "Unable to request new process from fork server"
 # Shown in the text summary; the JSON output carries every line of fuzzer_stats.
 SUMMARY_STATS = ("run_time", "execs_done", "corpus_count", "edges_found", "saved_crashes")
 _REPLAY_ASAN = "symbolize=0:detect_leaks=0:abort_on_error=0:disable_coredump=1"
@@ -118,6 +120,18 @@ class FuzzResult:
         return cases
 
 
+def _stopped_at_start(transport: Transport, remote: str, stats: dict[str, str]) -> bool:
+    """Did afl-fuzz end in its first second because the fork server went away?
+
+    With ASan builds on QNX 8.0 this happens now and then (see aflplusplus-qnx patch 6); a new
+    session started right after runs normally.
+    """
+    if stats.get("run_time", "0") not in ("0", "1"):
+        return False
+    log = transport.run(f"grep -c {quote(FORKSERVER_LOST)} {quote(remote + '/fuzz.log')}")
+    return log.stdout.strip() not in ("", "0")
+
+
 def parse_stats(text: str) -> dict[str, str]:
     """AFL++'s fuzzer_stats file: `name : value` lines."""
     stats: dict[str, str] = {}
@@ -168,16 +182,19 @@ def run(
     with device.staging(transport) as remote:
         progress("copying afl-fuzz, the target and the seeds")
         _push_inputs(transport, remote, binary, afl_fuzz, options)
-        progress(f"fuzzing {binary.name} for {options.seconds}s")
-        transport.run(
-            _fuzz_command(remote, binary.name, options, asan=asan, runtimes=bool(sonames)),
-            timeout=options.seconds + 300,
-        )
-        stats = transport.run(f"cat {quote(remote + '/out/default/fuzzer_stats')}")
-        if stats.returncode != 0 or not stats.stdout.strip():
-            log = transport.run(f"tail -15 {quote(remote + '/fuzz.log')}").stdout.strip()
-            raise QtkError(f"afl-fuzz did not run; its log ends with:\n{log or '(no log)'}")
-        result.stats = parse_stats(stats.stdout)
+        command = _fuzz_command(remote, binary.name, options, asan=asan, runtimes=bool(sonames))
+        for attempt in range(1, START_ATTEMPTS + 1):
+            progress(f"fuzzing {binary.name} for {options.seconds}s")
+            transport.run(command, timeout=options.seconds + 300)
+            stats = transport.run(f"cat {quote(remote + '/out/default/fuzzer_stats')}")
+            if stats.returncode != 0 or not stats.stdout.strip():
+                log = transport.run(f"tail -15 {quote(remote + '/fuzz.log')}").stdout.strip()
+                raise QtkError(f"afl-fuzz did not run; its log ends with:\n{log or '(no log)'}")
+            result.stats = parse_stats(stats.stdout)
+            if attempt == START_ATTEMPTS or not _stopped_at_start(transport, remote, result.stats):
+                break
+            result.notes.append("afl-fuzz lost its fork server at the start; started again")
+            transport.run(f"rm -rf {quote(remote + '/out')}")
         progress("copying the results back")
         _pull_results(transport, remote, out_dir)
         result.crashes = _inputs(out_dir / "crashes")
