@@ -217,3 +217,17 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - A resource manager that re-runs a parked client with `resmgr_msg_again()` gets that client's
   message loaded into `ctp->msg` again; the length to trust then is `MsgInfo(rcvid).srcmsglen`,
   not the `ctp->info.msglen` of the message being handled.
+
+## AFL++ persistent mode under ASan: why sessions stopped (measured 2026-12-10)
+- In persistent mode (the libFuzzer driver loops; the child stops itself with SIGSTOP between
+  inputs), afl-fuzz sometimes saved a "hang" and a fuzzed child stayed behind (still a child of
+  the fork server, seen with `pidin family`). Under ASan each holds ~1.8 GB; after 2-3 of them
+  FreeMem fell to ~400 MB, the fork server's fork() failed (patch 6 retry loop in NANOSLEEP),
+  it exited, and afl-fuzz stopped with "Unable to request new process from fork server (OOM?)".
+- With `AFL_FUZZER_LOOPCOUNT=1` (one input per child) on the same target and seeds: no child
+  left behind, no hangs saved, the session ran its full time, but far fewer inputs ran (records
+  missed its planted bug in 60 s). afl-qnx keeps persistent mode and its watchdog kills a
+  fork-server child that is STOPPED with unchanged CPU time in two looks 20 s apart.
+- Why the stopped child is lost is not established (the fork server's waitpid with WUNTRACED is
+  the suspect). SIGKILL does end a stopped process on this target (checked with `sleep`).
+- `pidin family` columns: pid, name, ..., parent pid in the 5th field of its output here.
