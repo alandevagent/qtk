@@ -175,3 +175,21 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - `qcc -c -o x.o` treats `-l` flags as input files; and `qcc -c a/x.c b/x.c` writes both to `x.o`.
 - The SDK has `ntox86_64-ar`, `ntox86_64-addr2line`, `ntox86_64-gdb` (reads dumper cores with
   `set sysroot $QNX_TARGET/x86_64`).
+
+## Resource managers under a fuzzer (verified 2026-12-10)
+- A process cannot `open()` a path it registered itself unless `resmgr_attach()` got
+  `_RESMGR_FLAG_SELF` (0x0200); without it `open` fails with ENOENT.
+- ASan + thread-specific data: ASan builds (SDK libasan.so.8) that set a thread-specific-data key
+  created after start-up, as resource managers do on their first connect message, need
+  aflplusplus-qnx `targets/asan-tsd-shim.c` (a `realloc` wrapper for calls from
+  `pthread_setspecific`): a toolchain compatibility workaround.
+- AFL++ persistent mode with a second thread alive at `raise(SIGSTOP)`: afl-fuzz forked a new child
+  per input and the stopped ones piled up (hundreds in seconds). A plain fork/stop/SIGCONT test
+  with a thread worked, so the exact cause is not known; rmfuzz avoids it by running the dispatch
+  thread only during each input.
+- Cores of ASan processes: ASan sets RLIMIT_CORE to 0 unless `ASAN_OPTIONS=disable_coredump=0`;
+  cap the size with `ulimit -c 200000` (the 515 MB /data). gdb on a capped core does not find the
+  libraries: `add-symbol-file $QNX_TARGET/x86_64/lib/libasan.so.8 -o <base>` with bases from
+  `pidin -p <pid> mem` (stable under `on -ad`).
+- `use dumper` options seen: `-d dir`, `-m` (no memory), `-p pid` (dump a running process),
+  `-s size`, `-H size`, `-I` (pid in name).
