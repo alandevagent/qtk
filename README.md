@@ -48,6 +48,9 @@ QNX 8.0 target rather than assumed:
 - **Sanitizers on QNX.** ASan/UBSan runtimes come with the SDK, not the target, and ASan on QNX
   needs ASLR off and at least 3 GB of RAM. `qtk sanitize` copies the runtimes over, runs the
   program under `on -ad`, and turns the module+offset stacks into source lines.
+- **Fuzzing on the target.** `qtk fuzz` runs [AFL++ ported to QNX](https://github.com/alanahmet/aflplusplus-qnx)
+  on the target, brings the crashes home (renamed: AFL++'s `id:000000,...` names cannot exist
+  on Windows) and replays each one under ASan, so a crash becomes a source line, not just a file.
 - **Target quirks handled.** QNX refuses to overwrite a binary that has just run
   (`scp: dest open ... Failure`), so `qtk run` removes the old copy first; QNX's `ls` prints ISO
   dates, so core listing parses both forms.
@@ -69,6 +72,8 @@ Every parser is tested against output captured from the real target (`tests/fixt
 | `qtk test BINARY... [--junit FILE] [--timeout S] [-- args]` | Run test binaries on the target; GoogleTest/Catch2/CppUTest or exit codes; crash backtraces; CI gate |
 | `qtk memcheck BINARY [--fail-on-leak] [--junit FILE] [-- args]` | Leaks found by QNX's librcheck, with symbolised stacks; CI gate |
 | `qtk sanitize BINARY [--junit FILE] [-- args]` | Run an ASan/UBSan build on the target; findings with source lines; CI gate |
+| `qtk fuzz BINARY --seeds DIR [--time S] [--junit FILE]` | Fuzz on the target with AFL++ for QNX; crashes grouped by source line; CI gate |
+| `qtk doctor` | Check the target and the host have what each command needs, and how to fix what is missing |
 | `qtk forward LISTEN TO` / `qtk reverse LISTEN TO` | Tunnel a host port to the target (`ssh -L`), or back (`ssh -R`) |
 | `qtk cov run [options] BINARY [args]` | Run an instrumented binary, collect its coverage into the build dir |
 | `qtk cov report [--html DIR] [--cobertura FILE] [--fail-under PCT]` | Coverage report via gcovr and the SDK's gcov; CI gate |
@@ -76,7 +81,8 @@ Every parser is tested against output captured from the real target (`tests/fixt
 
 Every command takes `-t/--target NAME` and `--json`. Exit codes: `run` and `cov run` return the
 program's exit code; otherwise 0 = ok, 1 = error (one-line message) or a failed gate (a failing
-test, coverage below `--fail-under`, a leak with `--fail-on-leak`, a sanitizer finding),
+test, coverage below `--fail-under`, a leak with `--fail-on-leak`, a sanitizer finding, a
+fuzzing crash, a `doctor` failure),
 2 = bad usage. For `run` and `cov run`, qtk's options go **before** the binary; everything after
 it is passed to the program. `test`, `memcheck` and `sanitize` pass what follows `--` instead.
 
@@ -88,6 +94,10 @@ it is passed to the program. `test`, `memcheck` and `sanitize` pass what follows
   with `qnxsdp-env.sh` sourced, so `qcc`, `ntox86_64-gcov`, `ntox86_64-gdb` and
   `ntox86_64-addr2line` are on `PATH`.
 - For `qtk sanitize` with AddressSanitizer: a target with at least 3 GB of RAM.
+- For `qtk fuzz`: `afl-fuzz` and the `afl-qcc` compiler wrapper from
+  [aflplusplus-qnx](https://github.com/alanahmet/aflplusplus-qnx).
+
+`qtk doctor` checks all of this and says which commands each missing piece affects.
 
 **Tested with:** QNX SDP 8.0 on Ubuntu 24.04 (WSL 2 on Windows 11); target QNX 8.0.0 x86_64 in
 QEMU/KVM, image built with `mkqnximage`; toolchain `qcc -Vgcc_ntox86_64` (GCC 12.2) and
@@ -140,6 +150,7 @@ qtk test --junit junit.xml --timeout 60 build/*_test     # plain programs: exit 
 qtk test build/gtest_ringbuf -- --gtest_filter='RingBuf.*'
 qtk memcheck --fail-on-leak build/my_daemon -- --once
 qtk sanitize build-san/my_daemon                         # -fsanitize=address,undefined
+qtk fuzz build/fuzz_parser --seeds seeds/ --time 600     # AFL++ on the target
 qtk bugreport --symbols build/                           # backtraces for cores of these binaries
 ```
 
@@ -154,6 +165,12 @@ qtk bugreport --symbols build/                           # backtraces for cores 
 - **`qtk sanitize`** needs a build compiled and linked with `-fsanitize=address,undefined`, and
   linked with `-lasan -lubsan` (qcc does not add them). UBSan findings fail the gate even though
   the program exits 0.
+- **`qtk fuzz`** needs `afl-fuzz` built for QNX (`--afl-fuzz` or `$QTK_AFL_FUZZ`) and a
+  target built with its wrapper: `AFL_USE_ASAN=1 afl-qcc -O1 -g -fsanitize=fuzzer` for a
+  libFuzzer-style `LLVMFuzzerTestOneInput`. It fuzzes for `--time` seconds, copies crashes,
+  hangs, the corpus and `fuzzer_stats` to `--out`, and replays up to `--replay` crashes (20)
+  for a stack; JUnit gets one failure per crash site. `examples/fuzzme` has a planted overflow
+  that it finds within a minute.
 - **`qtk forward 8080 80`** makes the target's port 80 reachable as `localhost:8080`;
   **`qtk reverse 9000 8000`** lets the target reach the host's port 8000 as its own port 9000.
   Both stay in the foreground until Ctrl+C.

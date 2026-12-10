@@ -35,7 +35,7 @@ def san_binary(tmp_path: Path, name: str = "overflow-san") -> Path:
 
 
 def fake_addr2line(args: list[str]) -> subprocess.CompletedProcess[str]:
-    names = {"0x1538": "read_after_free\noverflow.c:19", "0x1725": "main\noverflow.c:37"}
+    names = {"0x1538": "read_after_free\noverflow.c:19", "0x1724": "main\noverflow.c:37"}
     out = "\n".join(names.get(a, "??\n??:0") for a in args[5:])
     return subprocess.CompletedProcess(args, 0, out + "\n", "")
 

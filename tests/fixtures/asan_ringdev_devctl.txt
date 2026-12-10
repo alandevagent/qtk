@@ -1,0 +1,55 @@
+=================================================================
+==27488277==ERROR: AddressSanitizer: global-buffer-overflow on address 0x00000807dd30 at pc 0x00010006433e bp 0x000000182c70 sp 0x000000182418
+WRITE of size 1891 at 0x00000807dd30 thread T1
+    #0 0x10006433d  (/data/var/tmp/qtk/lib/libasan.so.8+0x2833d)
+    #1 0x8052280  (/data/var/tmp/qtk/cap/fuzz_ringdev+0xa280)
+    #2 0x10068a326  (/proc/boot/libc.so.6+0x5e326)
+    #3 0x10068a57b  (/proc/boot/libc.so.6+0x5e57b)
+    #4 0x10068a117  (/proc/boot/libc.so.6+0x5e117)
+    #5 0x100672468  (/proc/boot/libc.so.6+0x46468)
+    #6 0x804ddc6  (/data/var/tmp/qtk/cap/fuzz_ringdev+0x5dc6)
+    #7 0x100662376  (/proc/boot/libc.so.6+0x36376)
+
+0x00000807dd30 is located 48 bytes to the left of global variable 'ring' defined in '/mnt/d/Projects/aflplusplus-qnx/resmgr/example/ringdev.c:37:3' (0x807dd60) of size 24
+0x00000807dd30 is located 0 bytes to the right of global variable 'tag' defined in '/mnt/d/Projects/aflplusplus-qnx/resmgr/example/ringdev.c:38:13' (0x807dd20) of size 16
+SUMMARY: AddressSanitizer: global-buffer-overflow (/data/var/tmp/qtk/lib/libasan.so.8+0x2833d) 
+Shadow bytes around the buggy address:
+  0x00030100fb50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x00030100fb60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x00030100fb70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x00030100fb80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x00030100fb90: f9 f9 f9 f9 00 00 00 00 00 00 00 00 f9 f9 f9 f9
+=>0x00030100fba0: 00 00 00 00 00 00[f9]f9 f9 f9 f9 f9 00 00 00 f9
+  0x00030100fbb0: f9 f9 f9 f9 00 00 00 00 00 00 00 00 00 00 00 00
+  0x00030100fbc0: 00 00 00 00 f9 f9 f9 f9 00 00 00 00 00 00 00 00
+  0x00030100fbd0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x00030100fbe0: 00 00 00 00 00 00 00 00 00 00 f9 f9 f9 f9 f9 f9
+  0x00030100fbf0: 00 00 00 00 00 00 00 00 00 00 f9 f9 f9 f9 f9 f9
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+Thread T1 created by T0 here:
+    #0 0x1000656f2  (/data/var/tmp/qtk/lib/libasan.so.8+0x296f2)
+    #1 0x804e27f  (/data/var/tmp/qtk/cap/fuzz_ringdev+0x627f)
+    #2 0x804cbe9  (/data/var/tmp/qtk/cap/fuzz_ringdev+0x4be9)
+    #3 0x804cfeb  (/data/var/tmp/qtk/cap/fuzz_ringdev+0x4feb)
+    #4 0x804c76e  (/data/var/tmp/qtk/cap/fuzz_ringdev+0x476e)
+    #5 0x804ca85  (/data/var/tmp/qtk/cap/fuzz_ringdev+0x4a85)
+
+==27488277==ABORTING

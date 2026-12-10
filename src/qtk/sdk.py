@@ -53,6 +53,15 @@ def _machine(binary: Path | None) -> int:
     return machine
 
 
+_CPUS = {"X86_64": 62, "AARCH64": 183}  # `pidin info` CPU field -> ELF machine
+
+
+def for_cpu(cpu: str) -> tuple[str, str] | None:
+    """(tool prefix, $QNX_TARGET folder) for a CPU as `pidin info` names it, e.g. X86_64."""
+    machine = _CPUS.get(cpu.upper())
+    return _MACHINES[machine] if machine is not None else None
+
+
 def tool_name(tool: str, binary: Path | None = None) -> str:
     """SDK name of a tool for the binary's architecture, e.g. ntox86_64-gdb."""
     return f"{_MACHINES[_machine(binary)][0]}-{tool}"

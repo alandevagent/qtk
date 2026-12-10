@@ -356,3 +356,39 @@ def parse_sanitizers(text: str) -> list[SanitizerFinding]:
         if line.startswith("SUMMARY: "):
             current = None
     return findings
+
+
+# -- pidin info, df -------------------------------------------------------------------------
+
+# "CPU:X86_64 Release:8.0.0  FreeMem:7917MB/8191MB BootTime:..."
+# Real output: tests/fixtures/pidin_info.txt
+_PIDIN_INFO_RE = re.compile(
+    r"CPU:(?P<cpu>\S+)\s+Release:(?P<release>\S+)\s+FreeMem:(?P<free>\d+)MB/(?P<total>\d+)MB"
+)
+
+
+@dataclass(frozen=True)
+class SystemInfo:
+    cpu: str  # X86_64 or AARCH64
+    release: str  # e.g. 8.0.0
+    free_mb: int
+    total_mb: int
+
+
+def parse_pidin_info(text: str) -> SystemInfo | None:
+    match = _PIDIN_INFO_RE.search(text)
+    if not match:
+        return None
+    return SystemInfo(match["cpu"], match["release"], int(match["free"]), int(match["total"]))
+
+
+def parse_df_available_kb(text: str) -> int | None:
+    """Free space in KB from `df -k <path>` (one line: device, total, used, free, %, mount).
+
+    QNX's df prints no header for `df -k`. Real output: tests/fixtures/df_k_tmp.txt
+    """
+    for line in reversed(text.splitlines()):
+        words = line.split()
+        if len(words) >= 6 and words[3].isdigit() and words[4].endswith("%"):
+            return int(words[3])
+    return None

@@ -44,6 +44,17 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 
 - `ls -l` prints ISO dates: `-rw-r-----  1 0 30 1658880 2026-12-09 10:50 crashy.core` (fixture `ls_dumper.txt`).
 - No `uptime`; `pidin info` gives CPU, free memory and boot time. `date` is `/system/bin/date`.
+  First line: `CPU:X86_64 Release:8.0.0  FreeMem:7917MB/8191MB BootTime:...` (fixture `pidin_info.txt`).
+  `uname -m` says `x86pc`, not x86_64; use `pidin info`'s CPU field for the architecture.
+- `df -k /tmp` prints one line and **no header**: device, KB total, used, free, %, mount (fixture
+  `df_k_tmp.txt`); `df -P` adds a header and counts 512-byte blocks.
+- Default library path: `getconf _CS_LIBPATH` → `/proc/boot:/system/lib:/system/lib/dll`;
+  `librcheck.so` is in `/system/lib`. `tr` exists. (Dec 10)
+- **WSL stops the VM when it goes idle**: with no WSL process left running, the distro shuts down
+  and the `qnxvm` systemd unit with it (fuzz campaigns died this way). For long work keep one
+  `wsl.exe -d Ubuntu-24.04 -- sleep 86400` running. (Dec 10)
+- AFL++ names its output files `id:000000,sig:06,...`; ':' cannot exist in Windows file names,
+  so `qtk fuzz` renames them with `tr : _` on the target before pulling.
 - A segfaulting program exits 139 through the shell, prints "Memory fault (core dumped)", and dumper
   writes `/data/var/dumper/<name>.core`.
 

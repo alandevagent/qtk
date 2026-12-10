@@ -18,6 +18,8 @@ from qtk import (
     cores,
     coverage,
     device,
+    doctor,
+    fuzz,
     junit,
     memcheck,
     parsers,
@@ -337,6 +339,86 @@ def cmd_sanitize(args: argparse.Namespace, store: TargetStore, make: TransportFa
     return 0 if result.passed else 1
 
 
+# -- doctor ---------------------------------------------------------------------
+
+_MARK = {"ok": "ok  ", "warn": "WARN", "fail": "FAIL"}
+
+
+def cmd_doctor(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    try:
+        target = store.resolve(args.target)
+    except QtkError as exc:
+        fix = "qtk target add <name> <host>"
+        checks = [doctor.Check("target", "fail", str(exc), fix, "every target command")]
+        checks += doctor.host_checks(None)
+    else:
+        checks = [doctor.Check("target", "ok", f"{target.name} ({target.host})")]
+        checks += doctor.run(make(target))
+    failed = any(c.status == "fail" for c in checks)
+    if args.json:
+        _print_json({"ok": not failed, "checks": [c.to_dict() for c in checks]})
+        return 1 if failed else 0
+    for check in checks:
+        print(f"{_MARK[check.status]}  {check.name:<10} {check.detail}")
+        if check.status != "ok" and check.fix:
+            needed = f" (needed by {check.needed_by})" if check.needed_by else ""
+            print(f"      {'':<10} fix: {check.fix}{needed}")
+    warnings = _plural(sum(c.status == "warn" for c in checks), "warning")
+    failures = _plural(sum(c.status == "fail" for c in checks), "failure")
+    print(f"\nFAILED: {failures}, {warnings}" if failed else f"\nready: {warnings}")
+    return 1 if failed else 0
+
+
+# -- fuzz -----------------------------------------------------------------------
+
+
+def cmd_fuzz(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
+    target = store.resolve(args.target)
+    afl = args.afl_fuzz or os.environ.get("QTK_AFL_FUZZ")
+    if not afl:
+        raise QtkError("give afl-fuzz built for QNX with --afl-fuzz or $QTK_AFL_FUZZ")
+    binary = Path(args.binary)
+    options = fuzz.FuzzOptions(
+        seconds=args.time,
+        seeds=Path(args.seeds) if args.seeds else None,
+        dictionary=Path(args.dict) if args.dict else None,
+        exec_timeout_ms=args.exec_timeout,
+        replay=args.replay,
+    )
+
+    def progress(message: str) -> None:
+        if not args.json:
+            print(message, file=sys.stderr)
+
+    result = fuzz.run(
+        make(target),
+        binary,
+        Path(afl),
+        Path(args.out or f"fuzz-{binary.name}"),
+        options,
+        addr2line=args.addr2line,
+        progress=progress,
+    )
+    if args.junit:
+        junit.write(Path(args.junit), result.junit_cases(), name=f"qtk fuzz on {target.name}")
+    if args.json:
+        _print_json(result.to_dict())
+        return 0 if result.passed else 1
+    print(", ".join(f"{k} {result.stats[k]}" for k in fuzz.SUMMARY_STATS if k in result.stats))
+    for group in result.groups:
+        print(f"\n{_plural(len(group.inputs), 'crash', 'crashes')}: {group.headline()}")
+        for frame in group.stack[:6]:
+            print(f"  at {frame}")
+        print(f"  e.g. {result.out_dir / 'crashes' / group.inputs[0]}")
+    for note in result.notes:
+        print(f"note: {note}")
+    if result.hangs:
+        print(f"{_plural(len(result.hangs), 'input')} timed out: {result.out_dir / 'hangs'}")
+    verdict = "no crashes" if result.passed else _plural(len(result.crashes), "crash", "crashes")
+    print(f"\n{'PASSED' if result.passed else 'FAILED'}: {verdict}; results in {result.out_dir}")
+    return 0 if result.passed else 1
+
+
 # -- ps -------------------------------------------------------------------------
 
 
@@ -434,6 +516,13 @@ def _non_negative(value: str) -> int:
     number = int(value)
     if number < 0:
         raise argparse.ArgumentTypeError(f"must be 0 or more, got {number}")
+    return number
+
+
+def _positive(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"must be 1 or more, got {number}")
     return number
 
 
@@ -751,6 +840,44 @@ def build_parser() -> argparse.ArgumentParser:
     san.add_argument("-e", "--env", action="append", help="NAME=VALUE for the program (repeatable)")
     san.add_argument("--addr2line", help="addr2line to use (default: the SDK's)")
     san.set_defaults(func=cmd_sanitize, program_args=[])
+
+    doc = sub.add_parser(
+        "doctor",
+        parents=[common],
+        help="check the host and the target have what qtk needs",
+        description="Checks SSH, the QNX release, free memory and /tmp space, dumper and "
+        "librcheck on the target, and the SDK tools on the host; prints how to fix each "
+        "problem and which commands it affects. Exit 1 only when nothing can work.",
+    )
+    doc.set_defaults(func=cmd_doctor)
+
+    fz = sub.add_parser(
+        "fuzz",
+        parents=[common],
+        help="fuzz a program on the target with AFL++ and group the crashes",
+        description="Runs afl-fuzz built for QNX on the target for --time seconds, copies the "
+        "results (crashes, hangs, corpus, fuzzer_stats) to --out and replays each crash for a "
+        "stack. Build the target with AFL++'s compiler wrapper; with -fsanitize=address the "
+        "replays report ASan findings. Fails (exit 1) when anything crashed.",
+    )
+    fz.add_argument("binary")
+    fz.add_argument("--afl-fuzz", help="afl-fuzz built for QNX (default: $QTK_AFL_FUZZ)")
+    fz.add_argument("--seeds", metavar="DIR", help="folder of starting inputs")
+    fz.add_argument("--dict", metavar="FILE", help="AFL++ dictionary of tokens")
+    fz.add_argument("--time", type=_positive, default=600, help="seconds to fuzz (default 600)")
+    fz.add_argument(
+        "--exec-timeout", type=_positive, default=2000, help="ms before an input is a hang"
+    )
+    fz.add_argument(
+        "--replay",
+        type=_non_negative,
+        default=fuzz.DEFAULT_REPLAY,
+        help=f"crashes to replay for a stack (default {fuzz.DEFAULT_REPLAY})",
+    )
+    fz.add_argument("-o", "--out", metavar="DIR", help="results folder (default fuzz-BINARY)")
+    fz.add_argument("--junit", metavar="FILE", help="write one test case per crash site")
+    fz.add_argument("--addr2line", help="addr2line to use (default: the SDK's)")
+    fz.set_defaults(func=cmd_fuzz)
 
     cov = sub.add_parser("cov", help="code coverage of programs run on the target")
     csub = cov.add_subparsers(dest="cov_command", required=True, metavar="ACTION")

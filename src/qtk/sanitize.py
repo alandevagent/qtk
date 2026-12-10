@@ -162,15 +162,33 @@ def run(
     )
     if run_result.returncode == device.TIMED_OUT:
         result.notes.append(f"timed out after {options.timeout:g}s")
-    found = parse_sanitizers(run_result.stderr)
-    names = _symbols(found, binary, runner, addr2line, result.notes)
+    result.findings = findings(
+        run_result.stderr, binary, runner=runner, addr2line=addr2line, notes=result.notes
+    )
+    return result
+
+
+def findings(
+    stderr: str,
+    binary: Path,
+    *,
+    runner: sdk.Runner = sdk.run_tool,
+    addr2line: str | None = None,
+    notes: list[str],
+) -> list[Finding]:
+    """The sanitizer reports in a program's stderr, with its own frames symbolised.
+
+    Problems symbolising are added to `notes` instead of raised.
+    """
+    found = parse_sanitizers(stderr)
+    names = _symbols(found, binary, runner, addr2line, notes)
+    result: list[Finding] = []
     for item in found:
         stack = [
-            _frame(posixpath.basename(f.module), f.offset, names, binary.name) for f in item.stack
+            _frame(posixpath.basename(f.module), f.offset, _call(i, f.offset), names, binary.name)
+            for i, f in enumerate(item.stack)
         ]
-        result.findings.append(
-            Finding(item.tool, item.kind, item.location, stack, "\n".join(item.report))
-        )
+        result.append(Finding(item.tool, item.kind, item.location, stack, "\n".join(item.report)))
     return result
 
 
@@ -182,9 +200,9 @@ def _symbols(
     notes: list[str],
 ) -> dict[int, tuple[str, str]]:
     offsets = [
-        f.offset
+        _call(i, f.offset)
         for item in found
-        for f in item.stack
+        for i, f in enumerate(item.stack)
         if posixpath.basename(f.module) == binary.name
     ]
     if not offsets:
@@ -196,9 +214,17 @@ def _symbols(
         return {}
 
 
-def _frame(module: str, offset: int, names: dict[int, tuple[str, str]], program: str) -> str:
+def _call(index: int, offset: int) -> int:
+    """Where to look a frame up: frames after #0 are return addresses, the instruction after
+    the call, which may already belong to the next source line."""
+    return offset - 1 if index > 0 and offset > 0 else offset
+
+
+def _frame(
+    module: str, offset: int, lookup: int, names: dict[int, tuple[str, str]], program: str
+) -> str:
     where = f"{module}+{offset:#x}"
-    if module == program and offset in names:
-        function, location = names[offset]
+    if module == program and lookup in names:
+        function, location = names[lookup]
         return f"{function} ({location or where})"
     return where
