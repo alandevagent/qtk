@@ -231,3 +231,9 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - Why the stopped child is lost is not established (the fork server's waitpid with WUNTRACED is
   the suspect). SIGKILL does end a stopped process on this target (checked with `sleep`).
 - `pidin family` columns: pid, name, ..., parent pid in the 5th field of its output here.
+
+## Pulses from a client (verified 2026-12-11)
+- A client can call `MsgSendPulse(fd, -1, code, value)` on the fd it got from `open()` on a
+  resource manager's path. On this target it returned 0 for root (the driver's
+  `pulse_attach()` handler ran) and -1 with `EPERM` for `qnxuser` (uid 1000), on a device
+  with mode 0666. The cause of the refusal (which check) was not looked into.
