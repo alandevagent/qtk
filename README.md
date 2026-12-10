@@ -283,14 +283,14 @@ copying afl-fuzz, the target and the seeds
 fuzzing fuzzme for 30s
 copying the results back
 replaying 1 crash(es)
-run_time 30, ..., corpus_count 6, edges_found 11, saved_crashes 1
+run_time 30, corpus_count 6, edges_found 11, saved_crashes 1
 
 1 crash: AddressSanitizer: stack-buffer-overflow WRITE at parse (.../fuzzme.c:26)
   at libasan.so.8+0x2833d
   at parse (.../fuzzme.c:26)
   at ExecuteFilesOnyByOne (.../utils/aflpp_driver/aflpp_driver.c:300)
   ...
-  e.g. fuzz-fuzzme/crashes/id_000000,sig_06,src_000004,time_1441,execs_14049,op_havoc,rep_32
+  e.g. fuzz-fuzzme/crashes/id_000000*
 1 input timed out: fuzz-fuzzme/hangs
 
 FAILED: 1 crash; results in fuzz-fuzzme

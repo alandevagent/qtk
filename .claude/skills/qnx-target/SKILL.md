@@ -118,7 +118,7 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   them, so push them to e.g. `/tmp/qtk/lib` and set `LD_LIBRARY_PATH`.
 - Every ASan process takes about 1.8 GB of RAM as soon as it starts, whatever `ASAN_OPTIONS` say
   (measured Dec 10 with `pidin info` FreeMem). AFL++ with ASan keeps two alive (fork server + child), so
-  at 4G `fork()` failed with ENOMEM after a while. Memory comes back as soon as a process exits. Run only
+  at 4G campaigns ran out of memory after a while. Memory comes back as soon as a process exits. Run only
   one ASan process tree at a time even on 8G: a concurrent ASan replay killed an ASan campaign.
 - ASan on QNX needs **≥ 3 GB RAM** ("This sanitizer needs at least 3G of RAM") and **ASLR off**: run it as
   `on -ad ./prog`. The VM runs with `OPT_RAM='8G'`.
@@ -179,9 +179,9 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - `qcc -fsanitize=address` compiles but does not link libasan; AFL++ patch 0005 makes `afl-cc` add
   `-lasan`/`-lubsan` for QNX. With `afl-cc` in GCC-plugin mode `-fsanitize=fuzzer` links libAFLDriver.a;
   give it only at link time (GCC rejects `-fsanitize=fuzzer-no-link`).
-- C++ with ASan: QNX's libc++ headers (LLVM 16) call
-  `__sanitizer_annotate_double_ended_contiguous_container` from `std::deque`, which GCC 12's libasan
-  lacks, so links fail. A no-op definition fixes it (aflplusplus-qnx `targets/libcxx-asan-shim.c`).
+- C++ with ASan: programs that use `std::deque` need two ASan container hooks at link time; no-op
+  definitions provide them (aflplusplus-qnx `targets/libcxx-asan-shim.c`), a toolchain compatibility
+  workaround.
 - QNX libc has no `getrandom`, `arc4random_buf` or `getentropy`; `/dev/urandom` exists.
 - `qcc -c -o x.o` treats `-l` flags as input files; and `qcc -c a/x.c b/x.c` writes both to `x.o`.
 - The SDK has `ntox86_64-ar`, `ntox86_64-addr2line`, `ntox86_64-gdb` (reads dumper cores with

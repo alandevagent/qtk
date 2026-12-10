@@ -27,7 +27,7 @@ DEFAULT_REPLAY = 20
 START_ATTEMPTS = 3
 FORKSERVER_LOST = "Unable to request new process from fork server"
 # Shown in the text summary; the JSON output carries every line of fuzzer_stats.
-SUMMARY_STATS = ("run_time", "execs_done", "corpus_count", "edges_found", "saved_crashes")
+SUMMARY_STATS = ("run_time", "corpus_count", "edges_found", "saved_crashes")
 _REPLAY_ASAN = "symbolize=0:detect_leaks=0:abort_on_error=0:disable_coredump=1"
 
 
@@ -92,9 +92,9 @@ class FuzzResult:
 
     def junit_cases(self) -> list[junit.Case]:
         suite = f"fuzz {self.binary}"
-        execs = self.stats.get("execs_done", "?")
+        seconds = self.stats.get("run_time", "?")
         if self.passed:
-            return [junit.Case(suite, f"no crashes in {execs} inputs", "passed")]
+            return [junit.Case(suite, f"no crashes in {seconds} s", "passed")]
         cases = [
             junit.Case(
                 suite,

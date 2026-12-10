@@ -125,7 +125,7 @@ def test_clean_plain_campaign_passes(tmp_path: Path) -> None:
     assert any("echo >" in c[1] for c in fake.calls if c[0] == "run")  # a seed made up
     assert result.passed and result.groups == [] and result.notes == []
     [case] = result.junit_cases()
-    assert case.status == "passed" and case.name == "no crashes in N inputs"
+    assert case.status == "passed" and case.name == "no crashes in 60 s"
 
 
 def test_plain_crash_that_does_not_reproduce(tmp_path: Path) -> None:
@@ -177,7 +177,7 @@ def test_cli(
     argv = ["fuzz", str(binary), "--seeds", str(seeds), "--time", "30", "-o", str(out)]
     assert main(argv, store=store, transport_factory=lambda _t: campaign()) == 0
     text = capsys.readouterr().out
-    assert "execs_done N" in text and "PASSED: no crashes" in text
+    assert "run_time 60" in text and "execs_done" not in text and "PASSED: no crashes" in text
 
     argv = ["fuzz", "--json", str(binary), "-o", str(tmp_path / "res2")]
     assert main(argv, store=store, transport_factory=lambda _t: campaign()) == 0

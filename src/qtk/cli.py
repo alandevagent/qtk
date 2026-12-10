@@ -409,7 +409,7 @@ def cmd_fuzz(args: argparse.Namespace, store: TargetStore, make: TransportFactor
         print(f"\n{_plural(len(group.inputs), 'crash', 'crashes')}: {group.headline()}")
         for frame in group.stack[:6]:
             print(f"  at {frame}")
-        print(f"  e.g. {result.out_dir / 'crashes' / group.inputs[0]}")
+        print(f"  e.g. {result.out_dir / 'crashes' / group.inputs[0].split(',')[0]}*")
     for note in result.notes:
         print(f"note: {note}")
     if result.hangs:
