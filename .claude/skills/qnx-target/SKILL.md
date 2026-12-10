@@ -204,3 +204,16 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   `pidin -p <pid> mem` (stable under `on -ad`).
 - `use dumper` options seen: `-d dir`, `-m` (no memory), `-p pid` (dump a running process),
   `-s size`, `-H size`, `-I` (pid in name).
+
+## Users, time limits and files in use (verified 2026-12-10)
+- The image has ordinary users: `qnxuser` (uid 1000) and `user1`..`user6`. `on -u qnxuser <cmd>`
+  runs as that user with its own group; `on -u 1000 <cmd>` gives uid 1000 but keeps gid 0.
+- `/system/bin/timeout N <cmd>` exists; it exits with 124 when the time ran out, else with the
+  command's status.
+- scp could not replace a program or library on the target right after it had run
+  (`dest open ...: Failure`), seen again with afl-tmin and libasan.so.8 (qtk's `run` already
+  removes the old copy first for this reason). Copy such files once per run, or `rm` first.
+- `slay -f name1 name2` takes several names and exits 0 when none is running.
+- A resource manager that re-runs a parked client with `resmgr_msg_again()` gets that client's
+  message loaded into `ctp->msg` again; the length to trust then is `MsgInfo(rcvid).srcmsglen`,
+  not the `ctp->info.msglen` of the message being handled.

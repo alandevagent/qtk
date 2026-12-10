@@ -172,6 +172,10 @@ qtk bugreport --symbols build/                           # backtraces for cores 
   hangs, the corpus and `fuzzer_stats` to `--out`, and replays up to `--replay` crashes (20)
   for a stack; JUnit gets one failure per crash site. `examples/fuzzme` has a planted overflow
   that it finds within a minute.
+  `qtk fuzz` is the quick path for one program, from Windows or Linux. For resource managers,
+  rmsan, minimised reproducers and an HTML report, use `afl-qnx` from
+  [aflplusplus-qnx](https://github.com/alanahmet/aflplusplus-qnx) on the Linux host that has
+  the SDK.
 - **`qtk forward 8080 80`** makes the target's port 80 reachable as `localhost:8080`;
   **`qtk reverse 9000 8000`** lets the target reach the host's port 8000 as its own port 9000.
   Both stay in the foreground until Ctrl+C.
