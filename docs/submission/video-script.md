@@ -97,4 +97,5 @@ description."
 ---
 
 **YouTube description:** one line from the elevator pitch, then the repo URL and the codelab link.
-Visibility: Public or Unlisted, whichever the Devpost rules require.
+Visibility: **Public** (the rules require the video to be publicly visible on YouTube). Under
+three minutes, in English, no music and no third-party logos.
