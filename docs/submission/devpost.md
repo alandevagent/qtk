@@ -1,7 +1,7 @@
 # Devpost submission draft — qtk (QNX Target Kit)
 
-Paste each section into the matching Devpost field. Replace `REPO_URL`, `VIDEO_URL`,
-`CODELAB_PR_URL` and `AFL_REPO_URL` once they exist.
+Paste each section into the matching Devpost field. Replace `REPO_URL`, `VIDEO_URL` and
+`AFL_REPO_URL` once they exist.
 
 ---
 
@@ -22,9 +22,9 @@ Working on a QNX target from a laptop means a lot of separate `scp`, `ssh`, `pid
 `slog2info` commands. Android developers get all of that from one tool, `adb`. And
 the quality checks a C/C++ team runs in CI (unit tests, coverage, leak checks, sanitizers) are
 hard to run where the code really runs: a `--coverage` build tries to write its data to the
-build machine's folders, QNX's leak checker `librcheck` writes a trace that its docs say only the IDE can practically
-display, and
-AddressSanitizer needs ASLR off and runtimes the target doesn't ship.
+build machine's folders, QNX's leak checker `librcheck` writes a trace that its docs say only
+the IDE can practically display, and AddressSanitizer needs ASLR off and runtimes the target
+doesn't ship.
 
 ### What it does
 qtk is a single command-line tool on your host that talks to a QNX 8.0 target over SSH:
@@ -153,12 +153,22 @@ GCC sanitizers behave in practice, and how to drive them from a host tool.
 python, qnx, qnx-sdp-8.0, qcc, gcov, gcovr, gdb, librcheck, addresssanitizer, aflplusplus, googletest, catch2, openssh, qemu, wsl, github-actions, claude-code
 
 ## Links
-- Code: REPO_URL (Apache-2.0)
+- Code: REPO_URL (Apache-2.0). Created during the submission period (first commit
+  December 9, 2026).
 - Video: VIDEO_URL
-- Codelab PR: CODELAB_PR_URL
-- AFL++ for QNX (our other entry, used by `qtk fuzz`): AFL_REPO_URL
+- Codelab (the form's Best Codelab field):
+  REPO_URL/blob/main/docs/codelab/qtk-qnx-target-kit/qtk-qnx-target-kit.md
+- Build and run instructions: the README's "Requirements" and "Install" sections name QNX SDP
+  8.0, the target (QNX 8.0.0 x86_64 in QEMU) and the toolchain (`qcc` and the SDP's gcov, gdb
+  and addr2line).
+
+## How this entry differs from our other one
+Our other entry, AFL++ for QNX (AFL_REPO_URL), is a port of the AFL++ fuzzer and new sanitizer
+tooling for QNX resource managers. qtk is a separate host-side tool for everyday work with a
+target: run, logs, process states, tests, coverage, leak checks, sanitizers. `qtk fuzz` only
+starts that fuzzer for one program and reports the result; qtk contains none of its code.
 
 ## Note on QNX results
 All figures above are about our own example code (test counts, coverage of `ringbuf.c`, the
-bugs planted in `examples/buggy` and `examples/fuzzme`). We publish no performance or functional evaluations of QNX
-itself.
+bugs planted in `examples/buggy` and `examples/fuzzme`). We publish no performance or
+functional evaluations of QNX itself.
