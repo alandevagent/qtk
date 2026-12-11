@@ -1,7 +1,7 @@
 """`qtk fuzz`: run AFL++ on the target for a while, bring the results home, and replay each
 crash to tell where it happens.
 
-It needs afl-fuzz built for QNX (github.com/alanahmet/aflplusplus-qnx) and a fuzz target
+It needs afl-fuzz built for QNX (github.com/alandevagent/aflplusplus-qnx) and a fuzz target
 built with its compiler wrapper. What it takes on QNX 8.0 (verified on the VM, see the
 qnx-target skill):
 - with an ASan target, afl-fuzz runs under `on -ad` (ASan refuses to start with ASLR on) with

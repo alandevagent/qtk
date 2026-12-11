@@ -49,7 +49,7 @@ QNX 8.0 target rather than assumed:
 - **Sanitizers on QNX.** ASan/UBSan runtimes come with the SDK, not the target, and ASan on QNX
   needs ASLR off and at least 3 GB of RAM. `qtk sanitize` copies the runtimes over, runs the
   program under `on -ad`, and turns the module+offset stacks into source lines.
-- **Fuzzing on the target.** `qtk fuzz` runs [AFL++ ported to QNX](https://github.com/alanahmet/aflplusplus-qnx)
+- **Fuzzing on the target.** `qtk fuzz` runs [AFL++ ported to QNX](https://github.com/alandevagent/aflplusplus-qnx)
   on the target, brings the crashes home (renamed: AFL++'s `id:000000,...` names cannot exist
   on Windows) and replays each one under ASan, so a crash becomes a source line, not just a file.
 - **Target quirks handled.** QNX refuses to overwrite a binary that has just run
@@ -96,7 +96,7 @@ it is passed to the program. `test`, `memcheck` and `sanitize` pass what follows
   `ntox86_64-addr2line` are on `PATH`.
 - For `qtk sanitize` with AddressSanitizer: a target with at least 3 GB of RAM.
 - For `qtk fuzz`: `afl-fuzz` and the `afl-qcc` compiler wrapper from
-  [aflplusplus-qnx](https://github.com/alanahmet/aflplusplus-qnx).
+  [aflplusplus-qnx](https://github.com/alandevagent/aflplusplus-qnx).
 
 `qtk doctor` checks all of this and says which commands each missing piece affects.
 
@@ -108,7 +108,7 @@ QEMU/KVM, image built with `mkqnximage`; toolchain `qcc -Vgcc_ntox86_64` (GCC 12
 ## Install
 
 ```sh
-git clone https://github.com/alanahmet/qtk.git qtk && cd qtk
+git clone https://github.com/alandevagent/qtk.git qtk && cd qtk
 uv tool install .          # or: pip install .
 qtk --version
 ```
@@ -174,7 +174,7 @@ qtk bugreport --symbols build/                           # backtraces for cores 
   that it finds within a minute.
   `qtk fuzz` is the quick path for one program, from Windows or Linux. For resource managers,
   rmsan, minimised reproducers and an HTML report, use `afl-qnx` from
-  [aflplusplus-qnx](https://github.com/alanahmet/aflplusplus-qnx) on the Linux host that has
+  [aflplusplus-qnx](https://github.com/alandevagent/aflplusplus-qnx) on the Linux host that has
   the SDK.
 - **`qtk forward 8080 80`** makes the target's port 80 reachable as `localhost:8080`;
   **`qtk reverse 9000 8000`** lets the target reach the host's port 8000 as its own port 9000.

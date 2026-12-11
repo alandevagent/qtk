@@ -1,7 +1,7 @@
 # fuzzme
 
 A record parser with one planted bug, to try `qtk fuzz`. Build it with the AFL++ compiler
-wrapper for QNX from [aflplusplus-qnx](https://github.com/alanahmet/aflplusplus-qnx), with
+wrapper for QNX from [aflplusplus-qnx](https://github.com/alandevagent/aflplusplus-qnx), with
 AddressSanitizer:
 
 ```sh

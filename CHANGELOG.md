@@ -8,7 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 Fuzzing on the target, and a setup check. Checked against QNX 8.0.0 x86_64 in QEMU.
 
 ### Added
-- `qtk fuzz`: run AFL++ built for QNX ([aflplusplus-qnx](https://github.com/alanahmet/aflplusplus-qnx))
+- `qtk fuzz`: run AFL++ built for QNX ([aflplusplus-qnx](https://github.com/alandevagent/aflplusplus-qnx))
   on the target for `--time` seconds, copy the crashes, hangs, corpus and `fuzzer_stats` back
   (`:` in AFL++'s file names becomes `_`, so they can exist on Windows), replay each crash under
   ASan and group the crashes by kind and source line. Exit 1 on any crash; `--junit` writes one

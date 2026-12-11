@@ -1,7 +1,7 @@
 # Devpost submission draft — qtk (QNX Target Kit)
 
 Paste each section into the matching Devpost field. Replace `VIDEO_URL` once the video is uploaded. The repository addresses
-assume the GitHub repositories are created as `alanahmet/qtk` and `alanahmet/aflplusplus-qnx`.
+assume the GitHub repositories are created as `alandevagent/qtk` and `alandevagent/aflplusplus-qnx`.
 
 ---
 
@@ -153,11 +153,11 @@ GCC sanitizers behave in practice, and how to drive them from a host tool.
 python, qnx, qnx-sdp-8.0, qcc, gcov, gcovr, gdb, librcheck, addresssanitizer, aflplusplus, googletest, catch2, openssh, qemu, wsl, github-actions, claude-code
 
 ## Links
-- Code: https://github.com/alanahmet/qtk (Apache-2.0). Created during the submission period (first commit
+- Code: https://github.com/alandevagent/qtk (Apache-2.0). Created during the submission period (first commit
   December 9, 2026).
 - Video: VIDEO_URL
 - Codelab (the form's Best Codelab field):
-  https://github.com/alanahmet/qtk/blob/main/docs/codelab/qtk-qnx-target-kit/qtk-qnx-target-kit.md
+  https://github.com/alandevagent/qtk/blob/main/docs/codelab/qtk-qnx-target-kit/qtk-qnx-target-kit.md
 - Build and run instructions: the README's "Requirements" and "Install" sections name QNX SDP
   8.0, the target (QNX 8.0.0 x86_64 in QEMU) and the toolchain (`qcc` and the SDP's gcov, gdb
   and addr2line).
@@ -165,13 +165,13 @@ python, qnx, qnx-sdp-8.0, qcc, gcov, gcovr, gdb, librcheck, addresssanitizer, af
 ## How this entry differs from our other entries
 qtk is a host-side tool in Python for everyday work with a target: run, logs, process states,
 tests, coverage, leak checks, sanitizers. AFL++ for QNX
-(https://github.com/alanahmet/aflplusplus-qnx) is a separate project: a port of the AFL++
+(https://github.com/alandevagent/aflplusplus-qnx) is a separate project: a port of the AFL++
 fuzzer (C, patches, build files) and new sanitizer tooling for QNX resource managers.
 `qtk fuzz` only starts that fuzzer for one program and reports the result. The two
 repositories share one small script that starts the QEMU machine (`scripts/qnxvm.sh`);
 nothing else is common.
 (Only if CppUTest for QNX is entered too, add: "CppUTest for QNX
-(https://github.com/alanahmet/cpputest-qnx) is the qnx-ports build files for that framework;
+(https://github.com/alandevagent/cpputest-qnx) is the qnx-ports build files for that framework;
 qtk only runs CppUTest programs, as it runs GoogleTest and Catch2 ones.")
 
 ## Note on QNX results

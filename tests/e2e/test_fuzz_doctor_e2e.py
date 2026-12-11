@@ -1,6 +1,6 @@
 """End-to-end on a real QNX 8.0 target: qtk doctor, and qtk fuzz on examples/fuzzme.
 
-qtk fuzz needs AFL++ built for QNX (github.com/alanahmet/aflplusplus-qnx): set QTK_AFL_FUZZ to
+qtk fuzz needs AFL++ built for QNX (github.com/alandevagent/aflplusplus-qnx): set QTK_AFL_FUZZ to
 its target/bin/afl-fuzz and QTK_AFL_CC to its host/bin/afl-qcc, or the test skips.
 """
 
