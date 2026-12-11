@@ -104,8 +104,8 @@ Every command has `--json` output, and every gate exits 1 when it fails.
   - `librcheck` only records leak stacks with `MALLOC_START_TRACING=1`;
   - ASan needs ASLR off (`on -ad`) and at least 3 GB of RAM; qcc doesn't add `-lasan -lubsan`;
   - `test -nt` compares whole seconds.
-- **Engineering:** mypy --strict and ruff; 177 unit tests with a fake transport; CI on
-  Windows and Linux; code review and security review before release. Output from the target
+- **Engineering:** mypy --strict and ruff; 177 unit tests with a fake transport; a CI
+  workflow for Windows and Linux; code review and security review before release. Output from the target
   is treated as untrusted (size caps, no XML DOCTYPEs, gdb with auto-load off).
 - **Built with Claude Code:**
   - project instructions (`CLAUDE.md`, `GOAL.md`);
@@ -162,11 +162,17 @@ python, qnx, qnx-sdp-8.0, qcc, gcov, gcovr, gdb, librcheck, addresssanitizer, af
   8.0, the target (QNX 8.0.0 x86_64 in QEMU) and the toolchain (`qcc` and the SDP's gcov, gdb
   and addr2line).
 
-## How this entry differs from our other one
-Our other entry, AFL++ for QNX (https://github.com/alanahmet/aflplusplus-qnx), is a port of the AFL++ fuzzer and new sanitizer
-tooling for QNX resource managers. qtk is a separate host-side tool for everyday work with a
-target: run, logs, process states, tests, coverage, leak checks, sanitizers. `qtk fuzz` only
-starts that fuzzer for one program and reports the result; qtk contains none of its code.
+## How this entry differs from our other entries
+qtk is a host-side tool in Python for everyday work with a target: run, logs, process states,
+tests, coverage, leak checks, sanitizers. AFL++ for QNX
+(https://github.com/alanahmet/aflplusplus-qnx) is a separate project: a port of the AFL++
+fuzzer (C, patches, build files) and new sanitizer tooling for QNX resource managers.
+`qtk fuzz` only starts that fuzzer for one program and reports the result. The two
+repositories share one small script that starts the QEMU machine (`scripts/qnxvm.sh`);
+nothing else is common.
+(Only if CppUTest for QNX is entered too, add: "CppUTest for QNX
+(https://github.com/alanahmet/cpputest-qnx) is the qnx-ports build files for that framework;
+qtk only runs CppUTest programs, as it runs GoogleTest and Catch2 ones.")
 
 ## Note on QNX results
 All figures above are about our own example code (test counts, coverage of `ringbuf.c`, the

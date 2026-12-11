@@ -18,13 +18,15 @@ One host-side CLI that talks to a QNX 8.0 target over SSH and gives developers:
 - README with evidence of real runs, codelab in `docs/codelab/qtk-qnx-target-kit/` (laid out as
   `markdown/<id>/<id>.md` in qnx/codelabs, claat format, so the folder copies straight into the PR).
 
-## Out of scope (stretch only if a day ahead)
-- `cargo` runner for Rust, native-Windows QEMU launcher, GUI.
+## Out of scope
+- Native-Windows QEMU launcher, GUI. (A `cargo` runner for Rust is documented in the README
+  but not verified.)
 
 ## Definition of done
-- [ ] `uv run pytest -m "not e2e"`, `uv run ruff check`, `uv run mypy` green locally and in CI.
-- [ ] All device commands verified against a real QNX 8.0 QEMU target (recorded).
-- [ ] `qtk cov report --fail-under N` produces HTML for `examples/ringbuf` and fails when coverage drops.
+- [x] `uv run pytest -m "not e2e"`, `uv run ruff check`, `uv run mypy` green locally (CI runs after the
+      first push).
+- [x] All device commands verified against a real QNX 8.0 QEMU target (recorded).
+- [x] `qtk cov report --fail-under N` produces HTML for `examples/ringbuf` and fails when coverage drops.
 - [ ] Public GitHub repo, Apache-2.0 licence visible, build/run instructions naming QNX version,
       target (QEMU x86_64) and toolchain.
 - [ ] Demo video < 3 min on YouTube; Devpost submission; codelab PR to github.com/qnx/codelabs.

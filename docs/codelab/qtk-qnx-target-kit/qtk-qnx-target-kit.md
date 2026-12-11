@@ -49,7 +49,7 @@ If you already have a QNX 8.0 target with SSH access, skip to the next step.
 The qtk repository includes `scripts/qnxvm.sh`, which uses the SDK's `mkqnximage` to build a
 headless x86_64 image, boots it in QEMU (with KVM) as a systemd service, and adds an SSH alias
 called `qnxvm`. It expects libvirt's `default` network (bridge `virbr0`) to be available.
-The VM gets 4 GB of RAM (`QNX_VM_RAM` changes it), because AddressSanitizer, used near the end of
+The VM gets 8 GB of RAM (`QNX_VM_RAM` changes it); AddressSanitizer, used near the end of
 this codelab, needs at least 3 GB on QNX.
 
 ```bash
@@ -75,7 +75,7 @@ ssh qnxvm uname -a
 QNX qnxvm 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
 ```
 
-Other QNX codelabs in this repository show further ways to run QNX in QEMU.
+The QNX codelabs at https://github.com/qnx/codelabs show further ways to run QNX in QEMU.
 
 ---
 

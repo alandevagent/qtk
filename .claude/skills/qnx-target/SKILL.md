@@ -65,7 +65,8 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   of a buffer), tid, code, `SLOG2_<SEVERITY>`, message. Live mode `-w`/`-W` also prints
   `bufset.pid  0  0  SLOG2_SHUTDOWN  -----ONLINE-----` lines with an empty buffer column (not log entries).
 - Writing slog2 from C: `slog2_register()` + `slog2f()`, link `-lslog2` (see `tests/e2e/c/slog_hello.c`).
-  A writer that exits right after `slog2f` sometimes left no entry at all; `sleep(1)` before exit fixed it.
+  In our setup a writer that exited right after `slog2f` sometimes left no entry; the test program
+  sleeps 1 s before it exits.
 
 ## Gotchas found on real runs
 - ssh must not read the caller's stdin for non-interactive commands (fixed in transport: `stdin=DEVNULL`).
@@ -75,7 +76,8 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 
 ## e2e tests
 `tests/e2e/` (marker `e2e`), run inside WSL with the SDK sourced; they build test programs with qcc.
-7 tests cover target check, run (exit code, args, rerun), crash + core in bugreport, push/pull, ps, live logs.
+They cover target check, run (exit code, args, rerun), crash + core in bugreport, push/pull, ps, live logs,
+and the later commands (coverage, test, memcheck, sanitize, stack, fuzz, doctor).
 
 ## Coverage (verified 2026-12-09)
 - **qcc rejects `--coverage`** ("unknown option"; `-Wc,--coverage` fails too). Compile with
@@ -116,7 +118,7 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 - Compile `-fsanitize=address,undefined` and link with `-fsanitize=… -lasan -lubsan` (qcc does not add
   the libraries). SDK libs: `$QNX_TARGET/x86_64/lib/libasan.so.8`, `libubsan.so.1`; the VM image lacks
   them, so push them to e.g. `/tmp/qtk/lib` and set `LD_LIBRARY_PATH`.
-- Every ASan process takes about 1.8 GB of RAM as soon as it starts, whatever `ASAN_OPTIONS` say
+- In our setup every ASan process takes about 1.8 GB of RAM as soon as it starts, whatever `ASAN_OPTIONS` say
   (measured Dec 10 with `pidin info` FreeMem). AFL++ with ASan keeps two alive (fork server + child), so
   at 4G campaigns ran out of memory after a while. Memory comes back as soon as a process exits. Run only
   one ASan process tree at a time even on 8G: a concurrent ASan replay killed an ASan campaign.
@@ -146,7 +148,7 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
   In a toolchain file, `CMAKE_SYSTEM_PROCESSOR` must be added to
   `CMAKE_TRY_COMPILE_PLATFORM_VARIABLES`, or try_compile runs `qcc -Vgcc_nto` and fails.
 - CppUTest's own suites pass on the VM: CppUTestTests 850 tests (52 ignored), CppUTestExtTests
-  518 (2 ignored); the same counts and the same ignored tests as a native Linux build.
+  518 (2 ignored); the ignored ones are `IGNORE_TEST` in CppUTest's sources.
 - CppUTest `-ojunit` prints nothing on the console and writes `cpputest_<Group>.xml` per group in
   the cwd; a group that runs in two parts keeps only its last part (upstream, also on Linux).
   `-ln` lists every selected test as `Group.Name` (respects `-g`). Messages encode line breaks

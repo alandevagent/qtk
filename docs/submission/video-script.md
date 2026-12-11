@@ -1,7 +1,7 @@
-# Demo video script — qtk (target: 2:50, hard limit 3:00)
+# Demo video script — qtk (ends at 2:55, hard limit 3:00)
 
 **Setup before recording**
-- VM running: `scripts/qnxvm.sh start` (4 GB RAM, needed for AddressSanitizer).
+- VM running: `scripts/qnxvm.sh start` (8 GB RAM; AddressSanitizer needs at least 3 GB).
 - One WSL terminal at the repo root with `source ~/qnx800/qnxsdp-env.sh` already done.
 - Font 18 pt or larger, dark theme, window about 110 × 30.
 - Run `scripts/demo.sh` once beforehand: it builds `build-plain/` (tests, GoogleTest, slog_hello,
@@ -18,7 +18,7 @@ performance.
 ---
 
 ### 0:00–0:15 — Hook
-**Screen:** README title in the browser, or the terminal with `qtk --help`.
+**Screen:** the terminal with `qtk --help` (no browser window, so no third-party logos are on screen).
 
 "If you develop for QNX, you live in `scp`, `ssh`, `pidin` and `slog2info`, and the checks your
 CI runs on Linux — tests, coverage, leak checks, sanitizers — are hard to run on the target. qtk
@@ -64,8 +64,8 @@ rest still ran."
 ```
 qtk memcheck --fail-on-leak ../buggy/build/leaky
 ```
-"QNX ships a leak checker, librcheck, but only documents it through the IDE. `qtk memcheck` runs
-it from the command line: 32 bytes leaked, allocated in `make_label`, `leaky.c` line 9."
+"QNX ships a leak checker, librcheck, whose trace is meant to be read in the IDE. `qtk memcheck`
+runs it from the command line and reads the trace: 32 bytes leaked, allocated in `make_label`, `leaky.c` line 9."
 
 ### 2:05–2:20 — AddressSanitizer on QNX
 ```
@@ -90,7 +90,7 @@ qtk doctor
 **Screen:** the doctor table, then the README "Why this is QNX-specific".
 
 "`qtk doctor` checks the target and the SDK pieces each command needs and says how to fix what's
-missing. Every check here runs in CI with JUnit and Cobertura output. qtk is open source under
+missing. Every check here can run in CI: one script writes JUnit and Cobertura reports. qtk is open source under
 Apache-2.0, tested end to end against a real QNX 8.0 target, with a codelab. Links are in the
 description."
 
@@ -98,4 +98,5 @@ description."
 
 **YouTube description:** one line from the elevator pitch, then the repo URL and the codelab link.
 Visibility: **Public** (the rules require the video to be publicly visible on YouTube). Under
-three minutes, in English, no music and no third-party logos.
+three minutes, in English, no music and no third-party trademarks or logos (show the
+README in the editor or terminal, not in a browser).

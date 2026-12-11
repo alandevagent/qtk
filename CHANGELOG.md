@@ -13,7 +13,7 @@ Fuzzing on the target, and a setup check. Checked against QNX 8.0.0 x86_64 in QE
   (`:` in AFL++'s file names becomes `_`, so they can exist on Windows), replay each crash under
   ASan and group the crashes by kind and source line. Exit 1 on any crash; `--junit` writes one
   failure per crash site. A session whose fork server is lost in its first second, which
-  happens now and then with ASan builds on QNX, is started again.
+  happened now and then with ASan builds in our setup, is started again.
 - `qtk doctor`: checks SSH, the QNX release, free memory for ASan, space in `/tmp`, `dumper`,
   `librcheck`, and the SDK tools and `libasan` for the target's CPU; prints each fix and the
   commands it affects.
@@ -22,6 +22,10 @@ Fuzzing on the target, and a setup check. Checked against QNX 8.0.0 x86_64 in QE
 ### Fixed
 - `qtk sanitize` (and `qtk fuzz`): frames after the first are return addresses and are now
   looked up one byte earlier, so they name the line of the call instead of the next one.
+
+### Changed
+- `scripts/qnxvm.sh` builds new VMs with 8 GB of RAM (fuzzing with AddressSanitizer keeps two
+  ASan processes alive).
 
 ## 0.2.0 - 2026-12-09
 

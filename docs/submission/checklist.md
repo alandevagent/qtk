@@ -19,7 +19,8 @@ the order to do it in. Deadline: December 15, 2026, 2:00 pm Eastern Time.
 
 ## 3. Video
 - [ ] Record following `video-script.md`. Under 3:00, English, shows the commands running
-      against the QNX target, no music, no third-party logos.
+      against the QNX target, no music, no third-party trademarks or logos
+      (no browser window on screen).
 - [ ] Upload to YouTube as **Public**. Put the address in place of `VIDEO_URL` in `devpost.md`.
 
 ## 4. Devpost form (from `devpost.md`)

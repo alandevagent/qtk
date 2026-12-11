@@ -279,7 +279,8 @@ HTML report: build/coverage/index.html
 [exit 0]
 ```
 
-Fuzzing `examples/fuzzme` for 30 seconds, and `qtk doctor` on the same setup:
+Fuzzing `examples/fuzzme` for 30 seconds, and `qtk doctor` on the same target, run in a shell
+where `$QTK_AFL_FUZZ` was not set, to show how a missing piece is reported:
 
 ```
 $ qtk fuzz fuzzme --seeds seeds --time 30

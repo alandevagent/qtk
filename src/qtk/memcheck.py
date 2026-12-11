@@ -1,6 +1,6 @@
 """`qtk memcheck`: run a program on the target under QNX's librcheck and report its leaks.
 
-librcheck ships with QNX (the IDE's Memory Analysis uses it) but has no command-line front end.
+librcheck ships with QNX (the IDE's Memory Analysis uses it); its trace is meant for the IDE.
 We preload it, have it write its event stream into the run's staging folder, pull that back and
 turn each leak's stack into function, file and line with the SDK's addr2line on the host.
 """
