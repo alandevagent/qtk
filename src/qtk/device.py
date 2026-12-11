@@ -130,7 +130,7 @@ def run(
     if not binary.is_file():
         raise QtkError(f"no such file: {binary}")
     remote_binary = posixpath.join(options.remote_dir, binary.name)
-    # Remove any old copy first: on QNX 8.0, overwriting a binary that was recently run fails
+    # Remove any old copy first: in our setup, overwriting a binary that was recently run failed
     # ("scp: dest open ... Failure"), while unlinking it and copying anew works.
     run_checked(
         transport,

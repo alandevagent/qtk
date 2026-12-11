@@ -123,7 +123,7 @@ class FuzzResult:
 def _stopped_at_start(transport: Transport, remote: str, stats: dict[str, str]) -> bool:
     """Did afl-fuzz end in its first second because the fork server went away?
 
-    With ASan builds on QNX 8.0 this happens now and then (see aflplusplus-qnx patch 6); a new
+    With ASan builds in our setup this happened now and then (see aflplusplus-qnx patch 6); a new
     session started right after runs normally.
     """
     if stats.get("run_time", "0") not in ("0", "1"):
