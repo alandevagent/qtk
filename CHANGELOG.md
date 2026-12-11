@@ -3,7 +3,7 @@
 All notable changes to qtk. The format follows [Keep a Changelog](https://keepachangelog.com/),
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [0.3.0] - 2026-12-10
+## 0.3.0 - 2026-12-10
 
 Fuzzing on the target, and a setup check. Checked against QNX 8.0.0 x86_64 in QEMU.
 
@@ -23,7 +23,7 @@ Fuzzing on the target, and a setup check. Checked against QNX 8.0.0 x86_64 in QE
 - `qtk sanitize` (and `qtk fuzz`): frames after the first are return addresses and are now
   looked up one byte earlier, so they name the line of the call instead of the next one.
 
-## [0.2.0] - 2026-12-09
+## 0.2.0 - 2026-12-09
 
 Quality gates for code running on QNX. Every feature below was checked against QNX 8.0.0 x86_64
 in QEMU first, and the facts it relies on are recorded in `.claude/skills/qnx-target/SKILL.md`.
@@ -58,7 +58,7 @@ in QEMU first, and the facts it relies on are recorded in `.claude/skills/qnx-ta
 - gdb reads cores with `-nx` and auto-load off; forwarded hosts and ports are validated so they
   can never become ssh options.
 
-## [0.1.0] - 2026-12-09
+## 0.1.0 - 2026-12-09
 
 First release, for the QNX Global Hackathon (Developer Tooling & Host Tools).
 Verified against QNX 8.0.0 x86_64 in QEMU, built with QNX SDP 8.0 (`qcc -Vgcc_ntox86_64`).
@@ -87,5 +87,3 @@ Verified against QNX 8.0.0 x86_64 in QEMU, built with QNX SDP 8.0 (`qcc -Vgcc_nt
 - Core file names from the target are only copied when they are plain names.
 - Target host and user names that ssh would read as options are refused.
 
-[0.2.0]: https://github.com/OWNER/qtk/releases/tag/v0.2.0
-[0.1.0]: https://github.com/OWNER/qtk/releases/tag/v0.1.0

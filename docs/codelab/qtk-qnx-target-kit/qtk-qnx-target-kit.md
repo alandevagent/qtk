@@ -54,7 +54,7 @@ this codelab, needs at least 3 GB on QNX.
 
 ```bash
 source ~/qnx800/qnxsdp-env.sh
-git clone <qtk repository URL> qtk
+git clone https://github.com/alanahmet/qtk.git qtk
 cd qtk
 scripts/qnxvm.sh start
 ```

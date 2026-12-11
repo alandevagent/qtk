@@ -1,7 +1,7 @@
 # Devpost submission draft — qtk (QNX Target Kit)
 
-Paste each section into the matching Devpost field. Replace `REPO_URL`, `VIDEO_URL` and
-`AFL_REPO_URL` once they exist.
+Paste each section into the matching Devpost field. Replace `VIDEO_URL` once the video is uploaded. The repository addresses
+assume the GitHub repositories are created as `alanahmet/qtk` and `alanahmet/aflplusplus-qnx`.
 
 ---
 
@@ -153,17 +153,17 @@ GCC sanitizers behave in practice, and how to drive them from a host tool.
 python, qnx, qnx-sdp-8.0, qcc, gcov, gcovr, gdb, librcheck, addresssanitizer, aflplusplus, googletest, catch2, openssh, qemu, wsl, github-actions, claude-code
 
 ## Links
-- Code: REPO_URL (Apache-2.0). Created during the submission period (first commit
+- Code: https://github.com/alanahmet/qtk (Apache-2.0). Created during the submission period (first commit
   December 9, 2026).
 - Video: VIDEO_URL
 - Codelab (the form's Best Codelab field):
-  REPO_URL/blob/main/docs/codelab/qtk-qnx-target-kit/qtk-qnx-target-kit.md
+  https://github.com/alanahmet/qtk/blob/main/docs/codelab/qtk-qnx-target-kit/qtk-qnx-target-kit.md
 - Build and run instructions: the README's "Requirements" and "Install" sections name QNX SDP
   8.0, the target (QNX 8.0.0 x86_64 in QEMU) and the toolchain (`qcc` and the SDP's gcov, gdb
   and addr2line).
 
 ## How this entry differs from our other one
-Our other entry, AFL++ for QNX (AFL_REPO_URL), is a port of the AFL++ fuzzer and new sanitizer
+Our other entry, AFL++ for QNX (https://github.com/alanahmet/aflplusplus-qnx), is a port of the AFL++ fuzzer and new sanitizer
 tooling for QNX resource managers. qtk is a separate host-side tool for everyday work with a
 target: run, logs, process states, tests, coverage, leak checks, sanitizers. `qtk fuzz` only
 starts that fuzzer for one program and reports the result; qtk contains none of its code.

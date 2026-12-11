@@ -108,7 +108,7 @@ QEMU/KVM, image built with `mkqnximage`; toolchain `qcc -Vgcc_ntox86_64` (GCC 12
 ## Install
 
 ```sh
-git clone <this repository> qtk && cd qtk
+git clone https://github.com/alanahmet/qtk.git qtk && cd qtk
 uv tool install .          # or: pip install .
 qtk --version
 ```
