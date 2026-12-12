@@ -75,7 +75,7 @@ Every command has `--json` output, and every gate exits 1 when it fails.
 - `src/qtk/sanitize.py`: ASan/UBSan on QNX: SDK runtimes pushed, `on -ad`, 3 GB RAM check.
 - `src/qtk/fuzz.py`: AFL++ on the target: `on -ad` for ASan builds, crash files renamed
   (`:` cannot exist on Windows), replays without core dumps (ASan processes are about 1.8 GB
-  on QNX), and a restart when the fork server is lost in the first second.
+  in our setup), and a restart when the fork server is lost in the first second.
 - `src/qtk/doctor.py`: reads `pidin info`, `df -k` (no header on QNX), `dumper`'s command line
   and the target's library path (`getconf _CS_LIBPATH`).
 - `src/qtk/parsers.py`: parsers for `pidin -F`, `slog2info` (including live-mode markers and
@@ -88,6 +88,22 @@ Every command has `--json` output, and every gate exits 1 when it fails.
   `examples/fuzzme` (a planted overflow for `qtk fuzz`), built with `qcc`/`q++`.
 - `tests/e2e/`: 19 end-to-end tests that run against a real QNX 8.0 VM.
 - `.claude/skills/qnx-target/SKILL.md`: every QNX fact qtk relies on, as verified on the VM.
+
+### How it meets the judging criteria
+- **Technological Implementation:** every command runs against a real QNX 8.0 target. There
+  are 19 end-to-end tests on the target, 177 unit tests and `mypy --strict`, and the parsers
+  are tested against output captured from the target.
+- **Design:** one tool with one shape. Every command has `--json`; every gate exits 1 when it
+  fails and writes JUnit, Cobertura or HTML; `qtk doctor` says what is missing and how to fix
+  it; a codelab walks through all of it.
+- **Potential Impact:** teams building for QNX can run in CI, on the target, the checks they
+  already run on the host: tests, coverage, leak checks, sanitizers and fuzzing.
+- **Innovation & AI Creativity:** `qtk ps --blocked` turns thread states into who is waiting
+  on whom in QNX message passing, and coverage data is redirected and added up on the target
+  with paths read from the binary. qtk was built with an AI agent under the rule that every
+  QNX fact is checked on the target first (see "How we built it").
+
+Bonus prize this entry is put forward for: **Best Codelab/Tutorial** (address under Links).
 
 ### How we built it
 - **Language and dependencies:** Python 3.11+, standard library only, plus gcovr. qtk drives
