@@ -20,6 +20,7 @@
   `Transport` so tests use `tests/unit/fakes.py`.
 - `target.py` — target config in TOML (`~/.config/qtk/targets.toml`, override with `QTK_CONFIG`).
 - `device.py` — device commands; `parsers.py` — `pidin`/`slog2info` text to dicts;
+  `waits.py` — who waits on whom and deadlocks, from `pidin` thread states;
   `coverage.py` — `cov run` / `cov report`; `cli.py` — argparse wiring only; `errors.py` — `QtkError`.
 
 ## Conventions

@@ -20,6 +20,9 @@ PIDIN_FIELDS = 10
 MESSAGE_STATES = frozenset({"SEND", "REPLY"})
 
 _PRIO_RE = re.compile(r"^(\d+)([a-z]?)$")
+# "Blocked" of a MUTEX-blocked thread: the mutex address, then the holder as pid-tid,
+# e.g. "(0x20ccd3e010) 102035480-02".
+_MUTEX_OWNER_RE = re.compile(r"^\(0x[0-9a-fA-F]+\)\s+(\d+)-(\d+)$")
 _POLICIES = {"f": "FIFO", "r": "RR", "o": "OTHER", "s": "SPORADIC", "i": "INTERRUPT"}
 
 
@@ -43,6 +46,14 @@ class ThreadInfo:
         if self.state in MESSAGE_STATES and self.blocked_on.isdigit():
             return int(self.blocked_on)
         return None
+
+    @property
+    def mutex_owner(self) -> tuple[int, int] | None:
+        """The (pid, tid) holding the mutex this thread waits for, for MUTEX-blocked threads."""
+        if self.state != "MUTEX":
+            return None
+        match = _MUTEX_OWNER_RE.match(self.blocked_on)
+        return (int(match.group(1)), int(match.group(2))) if match else None
 
     def to_dict(self) -> dict[str, Any]:
         return {**asdict(self), "blocked_on_pid": self.blocked_on_pid}

@@ -25,6 +25,7 @@ from qtk import (
     parsers,
     sanitize,
     testing,
+    waits,
 )
 from qtk.errors import QtkError
 from qtk.target import Target, TargetStore
@@ -423,14 +424,15 @@ def cmd_fuzz(args: argparse.Namespace, store: TargetStore, make: TransportFactor
 
 
 def cmd_ps(args: argparse.Namespace, store: TargetStore, make: TransportFactory) -> int:
-    every = device.ps(make(store.resolve(args.target)))
+    transport = make(store.resolve(args.target))
+    every = device.ps(transport)
     threads = every
     if args.name:
         needle = args.name.lower()
         threads = [t for t in every if needle in t.name.lower() or needle in t.path.lower()]
-    if args.blocked:
-        # Server names come from all processes, not only those matching the name filter.
-        return _print_blocked(args, threads, {t.pid: t.name for t in every})
+    if args.blocked or args.fail_on_deadlock:
+        # Names and deadlocks come from all processes, not only those matching the name filter.
+        return _print_blocked(args, threads, every, lambda: device.ps(transport))
     if args.threads:
         if args.json:
             _print_json([t.to_dict() for t in threads])
@@ -457,37 +459,70 @@ def cmd_ps(args: argparse.Namespace, store: TargetStore, make: TransportFactory)
 
 
 def _print_blocked(
-    args: argparse.Namespace, threads: list[parsers.ThreadInfo], names: dict[int, str]
+    args: argparse.Namespace,
+    threads: list[parsers.ThreadInfo],
+    every: list[parsers.ThreadInfo],
+    list_again: Callable[[], list[parsers.ThreadInfo]],
 ) -> int:
-    """Threads waiting on another process through QNX message passing (SEND/REPLY)."""
-    rows = []
-    for t in threads:
-        server = t.blocked_on_pid
-        if server is None:
-            continue
-        rows.append(
+    """Threads waiting on another process (SEND/REPLY) or on a mutex, and any deadlock."""
+    names = {t.pid: t.name for t in every}
+    rows = waits.find_waits(threads)
+    shown = {t.pid for t in threads}
+    found = [d for d in waits.find_deadlocks(every) if d.pids & shown]
+    if found:
+        # pidin does not stop the system while it reads, so keep only what a second
+        # listing still shows.
+        found = waits.confirmed(found, waits.find_deadlocks(list_again()))
+    status = 1 if args.fail_on_deadlock and any(d.certain for d in found) else 0
+    if args.json:
+        _print_json(
             {
-                "pid": t.pid,
-                "tid": t.tid,
-                "name": t.name,
-                "state": t.state,
-                "server_pid": server,
-                "server_name": names.get(server, "?"),
+                "waits": [w.to_dict(names) for w in rows],
+                "deadlocks": [d.to_dict(names) for d in found],
             }
         )
-    if args.json:
-        _print_json(rows)
-        return 0
+        return status
     if not rows:
-        print("no threads are SEND- or REPLY-blocked")
-        return 0
-    for r in rows:
-        waits = "waiting for a reply from" if r["state"] == "REPLY" else "sending to"
-        print(
-            f"{r['name']} ({r['pid']}/{r['tid']}) {r['state']}: {waits} "
-            f"{r['server_name']} ({r['server_pid']})"
+        print("no threads are blocked on another process or on a mutex")
+    for w in rows:
+        t = w.thread
+        if w.on_tid is not None:
+            what = f"waiting for a mutex held by {names.get(w.on_pid, '?')} ({w.on_pid}/{w.on_tid})"
+        elif t.state == "REPLY":
+            what = f"waiting for a reply from {names.get(w.on_pid, '?')} ({w.on_pid})"
+        else:
+            what = f"sending to {names.get(w.on_pid, '?')} ({w.on_pid})"
+        print(f"{t.name} ({t.pid}/{t.tid}) {t.state}: {what}")
+    for d in found:
+        print()
+        for line in _describe_deadlock(d, names):
+            print(line)
+    return status
+
+
+def _describe_deadlock(d: waits.Deadlock, names: dict[int, str]) -> list[str]:
+    def who(w: waits.Wait) -> str:
+        return f"{w.thread.name} ({w.thread.pid}/{w.thread.tid})"
+
+    chain = " -> ".join(who(w) for w in (*d.cycle, d.cycle[0]))
+    if not d.certain:
+        free = ", ".join(f"{names.get(pid, '?')}: {n}" for pid, n in sorted(d.free_threads.items()))
+        return [
+            f"SEND CYCLE: {chain}",
+            "  these processes wait on each other by message; a deadlock unless one of their",
+            f"  other threads answers (threads outside the cycle: {free})",
+        ]
+    lines = [f"DEADLOCK: {chain}"]
+    if all(w.on_tid is not None for w in d.cycle):
+        lines.append("  each thread holds a mutex the next one waits for")
+    else:
+        lines.append(
+            "  each waits on the next, and none of these processes has a thread left to answer"
         )
-    return 0
+    lines.append("  (only a timeout or a signal can end it)")
+    if d.behind:
+        lines.append("  also stuck behind it: " + ", ".join(who(w) for w in d.behind))
+    return lines
 
 
 # -- logs -----------------------------------------------------------------------
@@ -925,7 +960,14 @@ def build_parser() -> argparse.ArgumentParser:
     view = ps.add_mutually_exclusive_group()
     view.add_argument("--threads", action="store_true", help="one row per thread")
     view.add_argument(
-        "--blocked", action="store_true", help="who waits on whom (SEND/REPLY message passing)"
+        "--blocked",
+        action="store_true",
+        help="who waits on whom (SEND/REPLY message passing, mutexes), and any deadlock",
+    )
+    ps.add_argument(
+        "--fail-on-deadlock",
+        action="store_true",
+        help="like --blocked, and exit 1 when a deadlock is found",
     )
     ps.set_defaults(func=cmd_ps)
 

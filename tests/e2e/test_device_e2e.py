@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.e2e.helpers import C_DIR, QCC_ARGS, qtk
+from tests.e2e.helpers import C_DIR, QCC_ARGS, REPO, qtk
 
 pytestmark = pytest.mark.e2e
 
@@ -99,6 +99,43 @@ def test_ps_finds_the_kernel_and_blocked_view() -> None:
     assert procs[0]["pid"] == 1
     assert "procnto" in procs[0]["name"]
     assert qtk("ps", "--blocked").returncode == 0
+
+
+def test_ps_fail_on_deadlock_finds_both_example_deadlocks(build: Path) -> None:
+    sources = REPO / "examples" / "deadlock"
+    remote = f"/tmp/qtk-e2e-dl-{uuid.uuid4().hex[:8]}"
+    assert qtk("shell", f"mkdir -p {remote}").returncode == 0
+    for name in ("deadlock_server", "deadlock_client", "mutex_abba"):
+        subprocess.run(
+            [*QCC_ARGS, "-O0", "-g", "-o", str(build / name), str(sources / f"{name}.c")],
+            check=True,
+        )
+        assert qtk("push", str(build / name), f"{remote}/{name}").returncode == 0
+    try:
+        # Both end by themselves after 30 seconds.
+        start = (
+            f"({remote}/deadlock_server {remote}/deadlock_client 30 >/dev/null 2>&1 &);"
+            f"({remote}/mutex_abba 30 >/dev/null 2>&1 &)"
+        )
+        assert qtk("shell", start).returncode == 0
+        time.sleep(2)
+
+        found = qtk("ps", "--fail-on-deadlock", "--json")
+        assert found.returncode == 1, found.stdout + found.stderr
+        cycles = [
+            [(w["name"], w["state"]) for w in d["cycle"]]
+            for d in json.loads(found.stdout)["deadlocks"]
+            if d["certain"]
+        ]
+        assert [("deadlock_server", "SEND"), ("deadlock_client", "REPLY")] in cycles
+        assert [("mutex_abba", "MUTEX"), ("mutex_abba", "MUTEX")] in cycles
+
+        text = qtk("ps", "--blocked", "deadlock_").stdout
+        assert "DEADLOCK: deadlock_server (" in text
+        assert "mutex_abba" not in text  # left out by the name filter
+    finally:
+        qtk("shell", f"slay -f deadlock_server deadlock_client mutex_abba; rm -rf {remote}")
+    assert qtk("ps", "--fail-on-deadlock").returncode == 0
 
 
 def test_logs_follow_sees_a_new_entry(build: Path) -> None:

@@ -61,6 +61,12 @@ description: How to reach, boot and use the QNX 8.0 QEMU target and the QNX SDK 
 ## pidin and slog2info formats qtk relies on (fixtures in tests/fixtures/)
 - `pidin -F '%a|%b|%e|%U|%p|%J|%B|%h|%N|%200n'` → pid|tid|ppid|uid|prio|state|blocked|thread name|name|path.
   Priority looks like `10r`, `0f`, `255i`; paths often lack the leading `/`. REPLY/SEND "blocked" is a pid.
+- MUTEX "blocked" is `(0x<mutex address>) <pid>-<tid>`, the thread holding the mutex, with the tid
+  zero-padded to two digits: `(0x20ccd3e010) 102035480-02` (fixture `pidin_deadlock.txt`, Dec 14).
+- A server that `MsgSend()`s to a client that is REPLY-blocked on it shows as server `SEND <client pid>`
+  and client `REPLY <server pid>` (`examples/deadlock`). pidin names the process a thread waits on,
+  not which of its threads owes the reply; `qtk ps --blocked` therefore calls a cycle a deadlock only
+  when every thread of the processes in it is stuck, and a "send cycle" otherwise.
 - `slog2info -f -S -t`: epoch time, `bufset.pid` (or `bufset.pid..N`), buffer (`*` marks the first line
   of a buffer), tid, code, `SLOG2_<SEVERITY>`, message. Live mode `-w`/`-W` also prints
   `bufset.pid  0  0  SLOG2_SHUTDOWN  -----ONLINE-----` lines with an empty buffer column (not log entries).
