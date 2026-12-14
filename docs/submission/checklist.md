@@ -6,6 +6,7 @@ the order to do it in. Deadline: December 15, 2026, 2:00 pm Eastern Time.
 ## 1. Publish
 - [x] GitHub login with a token limited to the `alandevagent` organization (December 11).
 - [x] Private repository `alandevagent/qtk` created; `main` and the tag `v0.3.0` pushed (December 11).
+      Version 0.4.0 (December 14) adds deadlock detection to `qtk ps --blocked`.
 - [x] Make the repository **public** (Settings, General, Danger Zone, Change visibility). Public since December 14.
 - [x] Make `alandevagent/aflplusplus-qnx` public as well (December 13): the README and `qtk fuzz` link to it.
 
@@ -18,13 +19,14 @@ the order to do it in. Deadline: December 15, 2026, 2:00 pm Eastern Time.
 - [x] `README.md` renders and every link works.
 
 ## 3. Video
-- [ ] Record following `video-script.md`. Under 3:00, English, shows the commands running
-      against the QNX target, no music, no third-party trademarks or logos
-      (no browser window on screen).
+- [x] Made from recordings of real runs against the QNX target, following `video-script.md`
+      (2:56). Under 3:00, English, no music, no third-party trademarks or logos.
 - [ ] Upload to YouTube as **Public**. Put the address in place of `VIDEO_URL` in `devpost.md`.
 
 ## 4. Devpost form (from `devpost.md`)
 - [ ] Category: Developer Tooling & Host Tools.
+- [ ] Image gallery: the six images made from the video's scenes (3:2). The rules let judges
+      score from the text, images and video alone.
 - [ ] Repository URL and video URL.
 - [ ] Best Codelab field: the codelab's address in this repository (a pull request to
       qnx/codelabs is not required for the prize; one entry can win one bonus prize).
