@@ -9,8 +9,8 @@ assume the GitHub repositories are created as `alandevagent/qtk` and `alandevage
 qtk — QNX Target Kit
 
 ## Elevator pitch (one line, ≤ 200 characters)
-adb-style host CLI for QNX 8.0, plus CI gates for code running on the target: tests with
-crash backtraces, coverage, librcheck leaks, AddressSanitizer and AFL++ fuzzing.
+adb-style host CLI for QNX 8.0 with CI gates for code on the target: tests with crash
+backtraces, coverage, librcheck leaks, ASan, AFL++ fuzzing, and deadlocks found from thread states.
 
 ## Category
 Developer Tooling & Host Tools
@@ -32,8 +32,10 @@ qtk is a single command-line tool on your host that talks to a QNX 8.0 target ov
 - `qtk run ./test --quick`: copies the binary, runs it on QNX, and exits with **its** exit
   code, so it drops into scripts and CI.
 - `qtk ps --blocked`: turns `pidin` thread states into "who is waiting on whom", for example
-  `ksh (57351/1) REPLY: waiting for a reply from devc-ser8250`. It shows QNX message passing
-  at a glance.
+  `ksh (57351/1) REPLY: waiting for a reply from devc-ser8250`, and **finds deadlocks** by
+  following those waits: a server that sends to its own client while the client waits for its
+  reply, or two threads holding each other's mutex. Nothing is added to the programs.
+  `--fail-on-deadlock` exits 1, so CI can tell a deadlock from a slow test.
 - `qtk logs -f -l warning`: the slog2 system log, parsed, filtered, colour-coded and followed
   live.
 - `qtk bugreport`: finds where `dumper` writes core files and zips them with the process list,
@@ -64,6 +66,12 @@ qtk is a single command-line tool on your host that talks to a QNX 8.0 target ov
 Every command has `--json` output, and every gate exits 1 when it fails.
 
 ### Where the QNX-specific parts are (for judges)
+- `src/qtk/waits.py`: deadlocks from QNX thread states. A SEND- or REPLY-blocked thread names
+  the process it waits on and a MUTEX-blocked thread names the holding thread
+  (`(0x20ccd3e010) 102035480-02` in `pidin`); qtk follows the waits, reports cycles that can
+  never end, and calls a cycle through a process with free threads only a possible deadlock,
+  because `pidin` does not say which thread owes a reply. Tested on two real deadlocks on the
+  target (`examples/deadlock`, `tests/fixtures/pidin_deadlock.txt`).
 - `src/qtk/coverage.py`: on-target coverage. It reads the `.gcda` paths embedded in the binary,
   works out `GCOV_PREFIX`/`GCOV_PREFIX_STRIP` so QNX's gcov runtime writes under `/tmp`,
   uploads earlier counts so runs add up on the target, drops data from older builds, and
@@ -84,24 +92,32 @@ Every command has `--json` output, and every gate exits 1 when it fails.
 - `src/qtk/device.py`, `src/qtk/bugreport.py`: QNX behaviours found on the real target, such as
   a recently run binary that can't be overwritten, `dumper`'s core directory, and ISO dates in
   QNX's `ls`.
-- `examples/ringbuf` (coverage, GoogleTest), `examples/buggy` (crash, leak, memory errors) and
-  `examples/fuzzme` (a planted overflow for `qtk fuzz`), built with `qcc`/`q++`.
-- `tests/e2e/`: 19 end-to-end tests that run against a real QNX 8.0 VM.
+- `examples/ringbuf` (coverage, GoogleTest), `examples/buggy` (crash, leak, memory errors),
+  `examples/fuzzme` (a planted overflow for `qtk fuzz`) and `examples/deadlock` (a
+  message-passing deadlock with `MsgSend`/`MsgReceive`, and a mutex one), built with `qcc`/`q++`.
+- `tests/e2e/`: 20 end-to-end tests that run against a real QNX 8.0 VM.
 - `.claude/skills/qnx-target/SKILL.md`: every QNX fact qtk relies on, as verified on the VM.
 
 ### How it meets the judging criteria
 - **Technological Implementation:** every command runs against a real QNX 8.0 target. There
-  are 19 end-to-end tests on the target, 177 unit tests and `mypy --strict`, and the parsers
+  are 20 end-to-end tests on the target, 190 unit tests and `mypy --strict`, and the parsers
   are tested against output captured from the target.
 - **Design:** one tool with one shape. Every command has `--json`; every gate exits 1 when it
   fails and writes JUnit, Cobertura or HTML; `qtk doctor` says what is missing and how to fix
   it; a codelab walks through all of it.
-- **Potential Impact:** teams building for QNX can run in CI, on the target, the checks they
-  already run on the host: tests, coverage, leak checks, sanitizers and fuzzing.
-- **Innovation & AI Creativity:** `qtk ps --blocked` turns thread states into who is waiting
-  on whom in QNX message passing, and coverage data is redirected and added up on the target
-  with paths read from the binary. qtk was built with an AI agent under the rule that every
-  QNX fact is checked on the target first (see "How we built it").
+- **Potential Impact:** QNX is used where a system must keep working: cars, medical devices,
+  industrial control. Teams there need their tests, coverage, memory checks and fuzzing to run
+  on the target, with QNX's libc, kernel and message passing, and not only on the build
+  machine. In our setup each of those took hand-written steps (a coverage build writes to the
+  host's paths, the leak checker's trace is meant for the IDE, ASan needs runtimes the target
+  does not have). qtk makes each one command and a CI gate. Why QNX fits: a blocked thread on
+  QNX names what it waits on, so a hang in a system of message-passing processes can be read,
+  and a deadlock found, from outside, with nothing added to the programs.
+- **Innovation & AI Creativity:** deadlocks found from thread states alone. `qtk ps --blocked`
+  follows SEND, REPLY and MUTEX waits across processes and reports the cycles that can never
+  end, and says so when a cycle is only possible. Coverage data is redirected and added up on
+  the target with paths read from the binary. qtk was built with an AI agent under the rule
+  that every QNX fact is checked on the target first (see "How we built it").
 
 Bonus prize this entry is put forward for: **Best Codelab/Tutorial** (address under Links).
 
@@ -120,7 +136,7 @@ Bonus prize this entry is put forward for: **Best Codelab/Tutorial** (address un
   - `librcheck` only records leak stacks with `MALLOC_START_TRACING=1`;
   - ASan needs ASLR off (`on -ad`) and at least 3 GB of RAM; qcc doesn't add `-lasan -lubsan`;
   - `test -nt` compares whole seconds.
-- **Engineering:** mypy --strict and ruff; 177 unit tests with a fake transport; a CI
+- **Engineering:** mypy --strict and ruff; 190 unit tests with a fake transport; a CI
   workflow for Windows and Linux; code review and security review before release. Output from the target
   is treated as untrusted (size caps, no XML DOCTYPEs, gdb with auto-load off).
 - **Built with Claude Code:**
@@ -150,6 +166,9 @@ Bonus prize this entry is put forward for: **Best Codelab/Tutorial** (address un
   coverage and the gate fails. The full suite, accumulated on the target, reaches 96% and passes.
 - Four gates on real QNX in one command: a crash reported with its source line, a leak with
   its allocation stack, a use-after-free and a signed overflow with theirs.
+- A deadlock between two processes reported from outside: `qtk ps --fail-on-deadlock` names
+  the cycle `deadlock_server -> deadlock_client -> deadlock_server` and exits 1; a healthy
+  target, with its ordinary REPLY waits, reports none.
 - Fuzzing as a fifth gate: `qtk fuzz` finds the planted overflow in `examples/fuzzme` within
   a minute and reports it at `fuzzme.c:26`, ready for JUnit.
 - A codelab in the qnx/codelabs format that we followed step by step on a fresh setup.
@@ -180,7 +199,7 @@ python, qnx, qnx-sdp-8.0, qcc, gcov, gcovr, gdb, librcheck, addresssanitizer, af
 
 ## How this entry differs from our other entry
 qtk is a host-side tool in Python for everyday work with a target: run, logs, process states,
-tests, coverage, leak checks, sanitizers. AFL++ for QNX
+tests, coverage, leak checks, sanitizers, deadlocks. AFL++ for QNX
 (https://github.com/alandevagent/aflplusplus-qnx) is a separate project: a port of the AFL++
 fuzzer (C, patches, build files) and new sanitizer tooling for QNX resource managers.
 `qtk fuzz` only starts that fuzzer for one program and reports the result. The two
@@ -189,5 +208,5 @@ nothing else is common.
 
 ## Note on QNX results
 All figures above are about our own example code (test counts, coverage of `ringbuf.c`, the
-bugs planted in `examples/buggy` and `examples/fuzzme`). We publish no performance or
+bugs planted in `examples/buggy`, `examples/fuzzme` and `examples/deadlock`). We publish no performance or
 functional evaluations of QNX itself.

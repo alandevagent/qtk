@@ -22,7 +22,8 @@ program tries to write its coverage files to paths that only exist on your build
 will use it on a QNX 8.0 target to:
 
 - run a program on the target and get its exit code back,
-- list processes and see which threads are blocked on which server (QNX message passing),
+- list processes, see which threads are blocked on which server (QNX message passing), and
+  find deadlocks,
 - write to and follow the QNX system log (slog2),
 - collect a bug report that includes a core dump,
 - measure the line coverage of a small C library **while it runs on QNX**, and fail a build when
@@ -135,7 +136,7 @@ everything after the binary goes to the program.
 ---
 
 ## See processes and who is blocked on whom
-Duration: 3:00
+Duration: 5:00
 
 `qtk ps` reads `pidin` and groups threads into processes. Give it part of a name to filter:
 
@@ -159,6 +160,36 @@ qtk ps --blocked
 ```text
 ksh (57351/1) REPLY: waiting for a reply from devc-ser8250 (49157)
 ```
+
+`--blocked` also follows those waits and reports the ones that can never end. The repository
+has a pair of programs that deadlock on purpose: the client sends a request and waits for the
+reply, and the server, before replying, sends a message back to that client. Build them, start
+them on the target (they end by themselves after 60 seconds) and look again:
+
+```bash
+make -C examples/deadlock
+qtk shell "mkdir -p /tmp/dl"
+qtk push examples/deadlock/build/deadlock_server /tmp/dl/deadlock_server
+qtk push examples/deadlock/build/deadlock_client /tmp/dl/deadlock_client
+qtk shell "(/tmp/dl/deadlock_server /tmp/dl/deadlock_client 60 >/dev/null 2>&1 &)"
+qtk ps --fail-on-deadlock deadlock_
+```
+
+```text
+deadlock_server (102834198/1) SEND: sending to deadlock_client (102850580)
+deadlock_client (102850580/1) REPLY: waiting for a reply from deadlock_server (102834198)
+
+DEADLOCK: deadlock_server (102834198/1) -> deadlock_client (102850580/1) -> deadlock_server (102834198/1)
+  each waits on the next, and none of these processes has a thread left to answer
+  (only a timeout or a signal can end it)
+```
+
+The command exits 1, so a CI job can tell a deadlock from a slow test. qtk needs nothing added
+to the programs: `pidin` shows, for every blocked thread, the process it waits on (SEND and
+REPLY) or the thread that holds the mutex it wants (MUTEX), and qtk follows those waits.
+`examples/deadlock/mutex_abba.c` is the mutex case. When a process in a cycle still has other
+threads, qtk reports a send cycle (a possible deadlock) instead, because `pidin` does not say
+which thread owes the reply.
 
 Use `qtk ps --threads` for one row per thread, and `--json` for the full data.
 

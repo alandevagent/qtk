@@ -36,9 +36,11 @@ code, so it drops straight into scripts."
 ```
 qtk ps --blocked
 ```
+(with `examples/deadlock` started on the target beforehand)
+
 "`--blocked` is QNX-specific: it turns SEND and REPLY states into who-is-waiting-on-whom. Here
-the shell is waiting for a reply from the serial driver. There's also live slog2 logs and a
-one-zip bug report."
+a server sends to its own client, while that client waits for its reply. qtk follows the waits
+and names the cycle: a deadlock."
 
 ### 0:45–1:20 — Coverage gate
 ```

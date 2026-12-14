@@ -1,7 +1,8 @@
 # qtk — QNX Target Kit
 
 One host-side command for working with a **QNX 8.0** target over SSH: run programs, read the
-system log, see processes and who is blocked on whom, grab a bug report, tunnel ports, and run
+system log, see processes, who is blocked on whom and any deadlock, grab a bug report, tunnel
+ports, and run
 **quality gates on your own code while it runs on QNX**: unit tests with JUnit output and crash
 backtraces, code coverage, memory leaks (QNX's librcheck), AddressSanitizer/UBSan and fuzzing
 with AFL++, each one a CI gate. `qtk doctor` checks the setup.
@@ -29,6 +30,16 @@ QNX 8.0 target rather than assumed:
   then runs gcovr with the SDK's `ntox86_64-gcov`.
 - **Message passing made visible.** `qtk ps --blocked` turns `pidin`'s SEND/REPLY states into
   "who is waiting on whom", e.g. `ksh (57351/1) REPLY: waiting for a reply from devc-ser8250`.
+- **Deadlocks, found from thread states.** On QNX a blocked thread's state names what it waits
+  on: a SEND- or REPLY-blocked thread names the process, a MUTEX-blocked thread names the thread
+  that holds the mutex (`(0x20ccd3e010) 102035480-02` in `pidin`). `qtk ps --blocked` follows
+  those waits and reports the ones that can never end, with nothing added to the programs: a
+  server that sends to its own client while the client waits for its reply, or two threads
+  holding each other's mutex. `--fail-on-deadlock` exits 1, so a CI job can tell a deadlock
+  from a slow test. `pidin` does not say which thread of a server owes a reply, so a cycle
+  through a process that still has other threads is reported as a send cycle (a possible
+  deadlock), not as a deadlock. A second listing must show the same cycle before it is
+  reported. [`examples/deadlock`](examples/deadlock) has both cases.
 - **slog2 logs.** `qtk logs` parses `slog2info` (including its live-mode marker lines and
   multi-buffer sets like `name.pid..0`) into filterable, colourable, JSON-able entries; `-f`
   streams new ones.
@@ -66,7 +77,7 @@ Every parser is tested against output captured from the real target (`tests/fixt
 | `qtk shell [command]` | Shell on the target, or run one command |
 | `qtk push` / `qtk pull` | Copy files or directories to/from the target |
 | `qtk run [options] BINARY [args]` | Copy a binary to the target, run it, exit with its exit code |
-| `qtk ps [name] [--threads \| --blocked]` | Processes/threads from `pidin`; `--blocked` shows message-passing waits |
+| `qtk ps [name] [--threads \| --blocked] [--fail-on-deadlock]` | Processes/threads from `pidin`; `--blocked` shows who waits on whom (messages and mutexes) and reports deadlocks; CI gate |
 | `qtk logs [-f] [-l LEVEL] [-g REGEX] [-b BUFFER] [-p PID] [-n N]` | System log from `slog2info`, filtered, live with `-f` |
 | `qtk bugreport [-o FILE] [--no-cores] [--binary BIN] [--symbols DIR]` | Logs, processes, system info and core dumps (with backtraces) in one zip |
 | `qtk backtrace CORE BINARY` | Stack of a QNX core dump, from the SDK's gdb |
@@ -83,7 +94,7 @@ Every parser is tested against output captured from the real target (`tests/fixt
 Every command takes `-t/--target NAME` and `--json`. Exit codes: `run` and `cov run` return the
 program's exit code; otherwise 0 = ok, 1 = error (one-line message) or a failed gate (a failing
 test, coverage below `--fail-under`, a leak with `--fail-on-leak`, a sanitizer finding, a
-fuzzing crash, a `doctor` failure),
+fuzzing crash, a `doctor` failure, a deadlock with `--fail-on-deadlock`),
 2 = bad usage. For `run` and `cov run`, qtk's options go **before** the binary; everything after
 it is passed to the program. `test`, `memcheck` and `sanitize` pass what follows `--` instead.
 
@@ -119,7 +130,7 @@ qtk --version
 qtk target add vm 192.168.122.242 --user root --key ~/.ssh/id_ed25519 --default
 qtk target check                      # prints the target's uname
 qtk run ./hello arg1 "arg 2"          # exit code comes back
-qtk ps --blocked
+qtk ps --blocked                      # who waits on whom, and any deadlock
 qtk logs -l warning -f
 qtk bugreport -o report.zip
 ```
@@ -320,9 +331,23 @@ ready: 1 warning
 [exit 0]
 ```
 
-The test suite has 19 end-to-end tests that run against the real target (`pytest -m e2e`):
+A deadlock, with [`examples/deadlock`](examples/deadlock) running on the same VM (a server
+that sends to its own client while the client waits for its reply):
+
+```
+$ qtk ps --fail-on-deadlock deadlock_
+deadlock_server (102834198/1) SEND: sending to deadlock_client (102850580)
+deadlock_client (102850580/1) REPLY: waiting for a reply from deadlock_server (102834198)
+
+DEADLOCK: deadlock_server (102834198/1) -> deadlock_client (102850580/1) -> deadlock_server (102834198/1)
+  each waits on the next, and none of these processes has a thread left to answer
+  (only a timeout or a signal can end it)
+[exit 1]
+```
+
+The test suite has 20 end-to-end tests that run against the real target (`pytest -m e2e`):
 exit codes and arguments, re-running a binary, a deliberate crash whose core lands in the bug
-report, push/pull round trip, `ps`, live `logs -f` catching a freshly written slog2 entry, the
+report, push/pull round trip, `ps`, the two deadlocks of `examples/deadlock`, live `logs -f` catching a freshly written slog2 entry, the
 coverage gate above, `qtk test` with GoogleTest, Catch2, a crash and a hang (which must be gone
 from `pidin` afterwards), bug report and `backtrace` symbolising a core, the librcheck leak,
 three sanitizer findings and a clean run, reading the target's SSH banner through
