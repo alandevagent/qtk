@@ -20,7 +20,7 @@ the order to do it in. Deadline: December 15, 2026, 2:00 pm Eastern Time.
 
 ## 3. Video
 - [x] Made from recordings of real runs against the QNX target, following `video-script.md`
-      (2:56). Under 3:00, English, no music, no third-party trademarks or logos.
+      (2:58, opening that says in plain words what qtk does added Dec 15). Under 3:00, English, no music, no third-party trademarks or logos.
 - [ ] Upload to YouTube as **Public**. Put the address in place of `VIDEO_URL` in `devpost.md`.
 
 ## 4. Devpost form (from `devpost.md`)

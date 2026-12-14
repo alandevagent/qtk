@@ -17,12 +17,20 @@ performance.
 
 ---
 
-### 0:00–0:15 — Hook
-**Screen:** the terminal with `qtk --help` (no browser window, so no third-party logos are on screen).
+### 0:00–0:14 — What it is, in plain words
+**Screen:** the name, one sentence, and a picture: your PC, an arrow "over SSH", the QNX 8.0 device.
+Then five real result lines (crash, use-after-free, deadlock, leak, coverage gate).
 
-"If you develop for QNX, you live in `scp`, `ssh`, `pidin` and `slog2info`, and the checks your
-CI runs on Linux — tests, coverage, leak checks, sanitizers — are hard to run on the target. qtk
-is one host command that does all of it over SSH."
+"qtk is one command on your PC that runs, tests and checks your programs on a QNX device. It finds
+crashes, memory errors, deadlocks and leaks, and shows the file and line."
+
+### 0:14–0:29 — The problem
+**Screen:** the four tools, then the four checks (on Linux CI: yes; on the QNX target: no), then `qtk --help`.
+
+"Today that means `scp`, `ssh`, `pidin` and `slog2info` by hand, and the checks CI runs on Linux are
+hard to run on the target. qtk makes each one a single command."
+
+The sections below follow; in the published video each starts about 14 seconds later than its heading says.
 
 ### 0:15–0:30 — Target and run
 ```
