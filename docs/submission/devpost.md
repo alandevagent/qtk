@@ -178,7 +178,7 @@ python, qnx, qnx-sdp-8.0, qcc, gcov, gcovr, gdb, librcheck, addresssanitizer, af
   8.0, the target (QNX 8.0.0 x86_64 in QEMU) and the toolchain (`qcc` and the SDP's gcov, gdb
   and addr2line).
 
-## How this entry differs from our other entries
+## How this entry differs from our other entry
 qtk is a host-side tool in Python for everyday work with a target: run, logs, process states,
 tests, coverage, leak checks, sanitizers. AFL++ for QNX
 (https://github.com/alandevagent/aflplusplus-qnx) is a separate project: a port of the AFL++
@@ -186,9 +186,6 @@ fuzzer (C, patches, build files) and new sanitizer tooling for QNX resource mana
 `qtk fuzz` only starts that fuzzer for one program and reports the result. The two
 repositories share one small script that starts the QEMU machine (`scripts/qnxvm.sh`);
 nothing else is common.
-(Only if CppUTest for QNX is entered too, add: "CppUTest for QNX
-(https://github.com/alandevagent/cpputest-qnx) is the qnx-ports build files for that framework;
-qtk only runs CppUTest programs, as it runs GoogleTest and Catch2 ones.")
 
 ## Note on QNX results
 All figures above are about our own example code (test counts, coverage of `ringbuf.c`, the
